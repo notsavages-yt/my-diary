@@ -258,7 +258,7 @@
       width: 100%;
       max-width: 720px;
       min-height: 100vh;
-      padding: 42px 42px 135px 42px;
+      padding: 42px 42px 140px 42px;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
@@ -272,7 +272,7 @@
       border-bottom: 1px solid rgba(43, 23, 10, 0.28);
       padding-bottom: 6px;
       margin-bottom: 10px;
-      z-index: 5;
+      z-index: 6;
     }
 
     #date-input {
@@ -289,9 +289,11 @@
     .mood-bar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 12px;
-      z-index: 5;
+      z-index: 6;
     }
 
     #mood-select {
@@ -307,13 +309,25 @@
       cursor: pointer;
     }
 
+    #sketch-status-pill {
+      display: none;
+      background: #8f1d14;
+      color: #f7eedc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 14px;
+      align-items: center;
+      gap: 6px;
+    }
+
     .icon-btn {
       background: rgba(245, 226, 190, 0.75);
       border: 1px solid rgba(43, 23, 10, 0.3);
       color: #2B170A;
       border-radius: 50%;
-      width: 33px;
-      height: 33px;
+      width: 32px;
+      height: 32px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -324,10 +338,17 @@
 
     .icon-btn:active { transform: scale(0.94); }
 
+    .icon-btn.mode-active {
+      background: #2B170A;
+      color: #f7eedc;
+      box-shadow: 0 0 0 2px #d9a528;
+    }
+
+    /* ================= RICH TEXT & INTERACTIVE CHECKLISTS ================= */
     #journal-editor {
       flex: 1;
       width: 100%;
-      min-height: 60vh;
+      min-height: 55vh;
       background: transparent;
       border: none;
       outline: none;
@@ -346,6 +367,59 @@
       content: attr(data-placeholder);
       color: rgba(43, 23, 10, 0.45);
       pointer-events: none;
+    }
+
+    .diary-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .diary-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #2B170A;
+      border-radius: 3px;
+      background: rgba(255, 248, 232, 0.6);
+      font-family: sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      color: #2B170A;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .diary-check-row.checked .diary-checkbox {
+      background: #2B170A;
+      color: #f7eedc;
+    }
+
+    .diary-check-row.checked .diary-check-text {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    /* ================= FREEHAND QUILL SKETCH OVERLAY ================= */
+    #sketch-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      touch-action: none;
+    }
+
+    #sketch-canvas.drawing-enabled {
+      pointer-events: auto;
+      cursor: crosshair;
+      background: rgba(255, 248, 230, 0.08);
     }
 
     /* ================= DRAGGABLE POLAROIDS, CUTOUTS & STICKERS ================= */
@@ -444,11 +518,48 @@
     .btn-rotate { top: -11px; left: 50%; transform: translateX(-50%); background: #5a381e; cursor: ew-resize; }
     .btn-resize { bottom: -9px; right: -9px; background: #4a2c16; cursor: nwse-resize; }
 
+    /* ================= BASE64 AUDIO CLIPS SECTION ================= */
+    #audio-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      margin-bottom: 14px;
+      z-index: 5;
+    }
+
+    .audio-plate {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: rgba(236, 212, 168, 0.92);
+      border: 1px solid rgba(70, 40, 18, 0.45);
+      padding: 5px 26px 5px 8px;
+      border-radius: 6px;
+    }
+
+    .audio-plate audio {
+      height: 28px;
+      max-width: 205px;
+    }
+
+    .recording-pulse {
+      background: #9e1b1b !important;
+      color: #fff !important;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
     /* ================= 50+ STICKERS & FLOWERS DRAWER ================= */
     #sticker-drawer {
       display: none;
       position: fixed;
-      bottom: 68px;
+      bottom: 72px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 20px);
@@ -627,15 +738,15 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 20px);
-      max-width: 690px;
+      max-width: 700px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(243, 224, 188, 0.96);
       border: 1.5px solid #4a2c16;
-      padding: 7px 10px;
+      padding: 7px 9px;
       border-radius: 12px;
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.75);
       z-index: 50;
@@ -644,12 +755,12 @@
     .tool-group {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .ink-dot {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       border: 2px solid #6e4726;
       cursor: pointer;
@@ -667,7 +778,7 @@
       font-family: 'Cormorant Garamond', serif;
       font-weight: 700;
       font-size: 13px;
-      padding: 3px 7px;
+      padding: 3px 6px;
       border-radius: 5px;
       cursor: pointer;
     }
@@ -675,7 +786,7 @@
     .fmt-btn:active { background: rgba(43, 23, 10, 0.3); }
 
     @media (max-width: 600px) {
-      #diary-page { padding: 34px 24px 135px 24px; }
+      #diary-page { padding: 34px 24px 145px 24px; }
       #date-input { font-size: 27px; }
       .home-title { font-size: 34px; }
     }
@@ -757,12 +868,24 @@
           <option value="🔥 Fired Up">🔥 Fired Up</option>
           <option value="🕯️ Quiet Reflection">🕯️ Quiet Reflection</option>
         </select>
+
+        <div id="sketch-status-pill">
+          <span>✒️ Quill Drawing Active</span>
+          <button id="clear-sketch-btn" style="background:transparent; border:1px solid #f7eedc; color:#f7eedc; border-radius:8px; padding:1px 6px; font-size:11px; cursor:pointer;">Clear</button>
+        </div>
       </div>
 
+      <!-- Freehand Quill Sketch Layer -->
+      <canvas id="sketch-canvas"></canvas>
+
+      <!-- Rich-Text & Interactive Checklists -->
       <div id="journal-editor" contenteditable="true" data-placeholder="Dip your quill and write your thoughts..."></div>
 
       <!-- Draggable, Resizable & Rotatable Polaroids, Cutouts & Stickers -->
       <div id="floating-media-layer"></div>
+
+      <!-- Base64 Voice Notes -->
+      <section id="audio-container"></section>
 
       <footer class="floating-toolbar">
         <div class="tool-group">
@@ -771,6 +894,8 @@
           <button class="icon-btn" id="add-photo-btn" title="Stick Polaroid Photo">📎</button>
           <button class="icon-btn" id="scissor-tool-btn" title="Scissor Cutout Sticker Maker">✂️</button>
           <button class="icon-btn" id="open-stickers-btn" title="50+ Stickers & Pressed Flowers">🌸</button>
+          <button class="icon-btn" id="record-audio-btn" title="Record Voice Note">🎙️</button>
+          <button class="icon-btn" id="sketch-toggle-btn" title="Freehand Quill Sketch Mode">✒️</button>
         </div>
 
         <div class="tool-group">
@@ -778,6 +903,7 @@
           <button class="fmt-btn" id="redo-btn" title="Redo">↷</button>
           <button class="fmt-btn" id="bold-btn" title="Bold">B</button>
           <button class="fmt-btn" id="underline-btn" title="Underline"><u>U</u></button>
+          <button class="fmt-btn" id="checklist-btn" title="Insert Checklist Item">☑</button>
           <button class="fmt-btn" id="font-dec-btn" title="Shrink Selected Text">A-</button>
           <button class="fmt-btn" id="font-inc-btn" title="Enlarge Selected Text">A+</button>
         </div>
@@ -945,7 +1071,7 @@
       pinOverlay.style.display = 'flex';
     }
 
-    /* ================= INDEXEDDB ================= */
+    /* ================= INDEXEDDB & PAGE LIFECYCLE ================= */
     const homeView = document.getElementById('home-view');
     const editorView = document.getElementById('editor-view');
     const tilesGrid = document.getElementById('tiles-grid');
@@ -954,6 +1080,7 @@
     const moodSelect = document.getElementById('mood-select');
     const journalEditor = document.getElementById('journal-editor');
     const floatingMediaLayer = document.getElementById('floating-media-layer');
+    const audioContainer = document.getElementById('audio-container');
 
     function initDB() {
       const request = indexedDB.open(DB_NAME, 2);
@@ -982,6 +1109,7 @@
       homeView.style.display = 'block';
       editorView.style.display = 'none';
       stickerDrawer.style.display = 'none';
+      setSketchMode(false);
       currentPageId = null;
 
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -1009,6 +1137,7 @@
           const plainText = (tmp.textContent || tmp.innerText || '').trim() || 'Empty parchment sheet...';
           const photoItem = (page.images || []).find(item => item.src);
           const firstImg = photoItem ? photoItem.src : null;
+          const audioCount = (page.audios && page.audios.length) ? `🎙️ ${page.audios.length}` : '';
 
           tile.innerHTML = `
             <div>
@@ -1020,7 +1149,7 @@
               <div class="tile-snippet">${plainText}</div>
             </div>
             <div class="tile-footer">
-              <span>${page.mood || ''}</span>
+              <span>${[page.mood, audioCount].filter(Boolean).join(' • ')}</span>
               ${firstImg ? `<img class="tile-thumb" src="${firstImg}" />` : ''}
             </div>
           `;
@@ -1065,6 +1194,7 @@
     function openPage(id) {
       currentPageId = id;
       activePhotoOverlay = null;
+      setSketchMode(false);
       homeView.style.display = 'none';
       editorView.style.display = 'flex';
 
@@ -1076,6 +1206,8 @@
         moodSelect.value = page.mood || '';
         journalEditor.innerHTML = page.htmlContent || '';
         renderFloatingMedia(page);
+        renderAudios(page);
+        requestAnimationFrame(() => loadSketchForPage(page));
       };
     }
 
@@ -1100,6 +1232,163 @@
     journalEditor.addEventListener('input', () => saveCurrentPage());
     journalEditor.addEventListener('focus', () => { activePhotoOverlay = null; });
 
+    /* ================= INTERACTIVE CHECKLISTS ================= */
+    document.getElementById('checklist-btn').addEventListener('mousedown', e => e.preventDefault());
+    document.getElementById('checklist-btn').onclick = () => {
+      journalEditor.focus();
+      const row = document.createElement('div');
+      row.className = 'diary-check-row';
+      row.innerHTML = `<span class="diary-checkbox" contenteditable="false"></span><span class="diary-check-text">Task or note...</span>`;
+
+      const sel = window.getSelection();
+      if (sel.rangeCount && journalEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        const range = sel.getRangeAt(0);
+        range.collapse(false);
+        range.insertNode(row);
+      } else {
+        journalEditor.appendChild(row);
+      }
+
+      const textSpan = row.querySelector('.diary-check-text');
+      const newRange = document.createRange();
+      newRange.selectNodeContents(textSpan);
+      sel.removeAllRanges();
+      sel.addRange(newRange);
+      saveCurrentPage();
+    };
+
+    journalEditor.addEventListener('click', (e) => {
+      const box = e.target.closest('.diary-checkbox');
+      if (!box) return;
+      e.preventDefault();
+      const row = box.closest('.diary-check-row');
+      if (!row) return;
+      const isChecked = row.classList.toggle('checked');
+      box.textContent = isChecked ? '✓' : '';
+      saveCurrentPage();
+    });
+
+    /* ================= FREEHAND QUILL SKETCH MODE ================= */
+    const sketchCanvas = document.getElementById('sketch-canvas');
+    const skCtx = sketchCanvas.getContext('2d');
+    const sketchToggleBtn = document.getElementById('sketch-toggle-btn');
+    const sketchStatusPill = document.getElementById('sketch-status-pill');
+    let sketchMode = false;
+    let isDrawingStroke = false;
+
+    function syncSketchCanvasSize(preserveDataUrl) {
+      const w = diaryPage.clientWidth;
+      const h = diaryPage.scrollHeight;
+      if (sketchCanvas.width === w && sketchCanvas.height === h && !preserveDataUrl) return;
+
+      const snapshot = preserveDataUrl || (sketchCanvas.width > 0 ? sketchCanvas.toDataURL('image/png') : '');
+      sketchCanvas.width = w;
+      sketchCanvas.height = h;
+      skCtx.lineCap = 'round';
+      skCtx.lineJoin = 'round';
+
+      if (snapshot) {
+        const img = new Image();
+        img.onload = () => skCtx.drawImage(img, 0, 0);
+        img.src = snapshot;
+      }
+    }
+
+    function loadSketchForPage(page) {
+      sketchCanvas.width = diaryPage.clientWidth;
+      sketchCanvas.height = diaryPage.scrollHeight;
+      skCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+      if (page.sketch) {
+        const img = new Image();
+        img.onload = () => skCtx.drawImage(img, 0, 0);
+        img.src = page.sketch;
+      }
+    }
+
+    function saveSketchToPage() {
+      if (!currentPageId) return;
+      const dataUrl = sketchCanvas.toDataURL('image/png');
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.get(currentPageId).onsuccess = (e) => {
+        const p = e.target.result;
+        if (!p) return;
+        p.sketch = dataUrl;
+        store.put(p);
+      };
+    }
+
+    function setSketchMode(enabled) {
+      sketchMode = enabled;
+      sketchCanvas.classList.toggle('drawing-enabled', enabled);
+      sketchToggleBtn.classList.toggle('mode-active', enabled);
+      sketchStatusPill.style.display = enabled ? 'inline-flex' : 'none';
+      if (enabled) syncSketchCanvasSize();
+    }
+
+    sketchToggleBtn.onclick = () => setSketchMode(!sketchMode);
+
+    document.getElementById('clear-sketch-btn').onclick = () => {
+      skCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+      saveSketchToPage();
+    };
+
+    function getSketchPoint(clientX, clientY) {
+      const rect = sketchCanvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (sketchCanvas.width / rect.width),
+        y: (clientY - rect.top) * (sketchCanvas.height / rect.height)
+      };
+    }
+
+    sketchCanvas.addEventListener('mousedown', e => {
+      if (!sketchMode) return;
+      isDrawingStroke = true;
+      const pt = getSketchPoint(e.clientX, e.clientY);
+      skCtx.strokeStyle = activeInkColor;
+      skCtx.lineWidth = 2.8;
+      skCtx.beginPath();
+      skCtx.moveTo(pt.x, pt.y);
+    });
+
+    sketchCanvas.addEventListener('mousemove', e => {
+      if (!isDrawingStroke || !sketchMode) return;
+      const pt = getSketchPoint(e.clientX, e.clientY);
+      skCtx.lineTo(pt.x, pt.y);
+      skCtx.stroke();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDrawingStroke) return;
+      isDrawingStroke = false;
+      saveSketchToPage();
+    });
+
+    sketchCanvas.addEventListener('touchstart', e => {
+      if (!sketchMode) return;
+      isDrawingStroke = true;
+      const t = e.touches[0];
+      const pt = getSketchPoint(t.clientX, t.clientY);
+      skCtx.strokeStyle = activeInkColor;
+      skCtx.lineWidth = 2.8;
+      skCtx.beginPath();
+      skCtx.moveTo(pt.x, pt.y);
+    }, { passive: true });
+
+    sketchCanvas.addEventListener('touchmove', e => {
+      if (!isDrawingStroke || !sketchMode) return;
+      const t = e.touches[0];
+      const pt = getSketchPoint(t.clientX, t.clientY);
+      skCtx.lineTo(pt.x, pt.y);
+      skCtx.stroke();
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      if (!isDrawingStroke) return;
+      isDrawingStroke = false;
+      saveSketchToPage();
+    });
+
     /* ================= RICH-TEXT FORMATTING ================= */
     document.querySelectorAll('.ink-dot').forEach(dot => {
       dot.addEventListener('mousedown', e => e.preventDefault());
@@ -1107,6 +1396,8 @@
         activeInkColor = dot.dataset.color;
         document.querySelectorAll('.ink-dot').forEach(d => d.classList.remove('active'));
         dot.classList.add('active');
+
+        if (sketchMode) return;
 
         const targetEl = activePhotoOverlay || journalEditor;
         targetEl.focus();
@@ -1155,6 +1446,67 @@
 
     document.getElementById('font-inc-btn').onclick = () => changeSelectedFontSize(4);
     document.getElementById('font-dec-btn').onclick = () => changeSelectedFontSize(-4);
+
+    /* ================= BASE64 VOICE RECORDING ================= */
+    function renderAudios(page) {
+      audioContainer.innerHTML = '';
+      (page.audios || []).forEach((audioData, idx) => {
+        const url = typeof audioData === 'string' ? audioData : URL.createObjectURL(audioData);
+        const div = document.createElement('div');
+        div.className = 'audio-plate';
+        div.innerHTML = `<audio controls src="${url}"></audio><button class="polaroid-btn btn-del" title="Remove Voice Note">×</button>`;
+        div.querySelector('.btn-del').onclick = () => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          store.get(currentPageId).onsuccess = (ev) => {
+            const p = ev.target.result;
+            p.audios.splice(idx, 1);
+            store.put(p).onsuccess = () => renderAudios(p);
+          };
+        };
+        audioContainer.appendChild(div);
+      });
+    }
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    const recordBtn = document.getElementById('record-audio-btn');
+
+    recordBtn.onclick = async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        recordBtn.classList.remove('recording-pulse');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          stream.getTracks().forEach(t => t.stop());
+
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64Audio = reader.result;
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.get(currentPageId).onsuccess = (req) => {
+              const p = req.target.result;
+              p.audios = p.audios || [];
+              p.audios.push(base64Audio);
+              store.put(p).onsuccess = () => renderAudios(p);
+            };
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        recordBtn.classList.add('recording-pulse');
+      } catch (err) {
+        alert('Microphone permission is needed to record voice notes.');
+      }
+    };
 
     /* ================= DRAGGABLE, RESIZABLE & ROTATABLE MEDIA ================= */
     function renderFloatingMedia(page) {
