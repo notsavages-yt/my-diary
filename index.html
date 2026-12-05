@@ -1116,7 +1116,55 @@
     let activeInkColor = '#2B170A';
     let activePhotoOverlay = null;
     let burnConfirmTimer = null;
+let undoStack = [];
+    let redoStack = [];
+    let isRestoringHistory = false;
+    let typingHistoryTimer = null;
 
+    function capturePageSnapshot(callback) {
+      if (!currentPageId || isRestoringHistory) return;
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      tx.objectStore(STORE_NAME).get(currentPageId).onsuccess = (e) => {
+        const p = e.target.result;
+        if (!p) return;
+        const snapshot = JSON.stringify({
+          date: dateInput.value,
+          mood: moodSelect.value,
+          htmlContent: journalEditor.innerHTML,
+          images: p.images || [],
+          audios: p.audios || [],
+          sketch: sketchCanvas.width > 0 ? sketchCanvas.toDataURL('image/png') : (p.sketch || '')
+        });
+        if (undoStack[undoStack.length - 1] !== snapshot) {
+          undoStack.push(snapshot);
+          if (undoStack.length > 35) undoStack.shift();
+          redoStack = [];
+        }
+        if (callback) callback();
+      };
+    }
+
+    function applyPageSnapshot(snapshotStr) {
+      if (!currentPageId || !snapshotStr) return;
+      isRestoringHistory = true;
+      const state = JSON.parse(snapshotStr);
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.get(currentPageId).onsuccess = (e) => {
+        const p = e.target.result;
+        if (!p) { isRestoringHistory = false; return; }
+        Object.assign(p, state);
+        store.put(p).onsuccess = () => {
+          dateInput.value = p.date || '';
+          moodSelect.value = p.mood || '';
+          journalEditor.innerHTML = p.htmlContent || '';
+          renderFloatingMedia(p);
+          renderAudios(p);
+          loadSketchForPage(p);
+          isRestoringHistory = false;
+        };
+      };
+    }
     /* ================= 52 BUILT-IN VINTAGE VECTOR STICKERS & FLOWERS ================= */
     const STICKER_LIBRARY = {
       flowers: [
@@ -1402,6 +1450,9 @@
         renderFloatingMedia(page);
         renderAudios(page);
         requestAnimationFrame(() => loadSketchForPage(page));
+        undoStack = [];
+        redoStack = [];
+        setTimeout(() => capturePageSnapshot(), 150);
       };
     }
 
@@ -1423,7 +1474,11 @@
     document.getElementById('back-home-btn').onclick = () => saveCurrentPage(() => renderHomeTiles());
     dateInput.addEventListener('input', () => saveCurrentPage());
     moodSelect.addEventListener('change', () => saveCurrentPage());
-    journalEditor.addEventListener('input', () => saveCurrentPage());
+    journalEditor.addEventListener('input', () => {
+    saveCurrentPage();
+    clearTimeout(typingHistoryTimer);
+    typingHistoryTimer = setTimeout(() => capturePageSnapshot(), 500);
+  });
     journalEditor.addEventListener('focus', () => { activePhotoOverlay = null; });
 
     /* ================= BURN THIS PAGE RITUAL ================= */
@@ -1646,8 +1701,22 @@
       document.getElementById(id).addEventListener('mousedown', e => e.preventDefault());
     });
 
-    document.getElementById('undo-btn').onclick = () => { document.execCommand('undo'); saveCurrentPage(); };
-    document.getElementById('redo-btn').onclick = () => { document.execCommand('redo'); saveCurrentPage(); };
+   document.getElementById('undo-btn').onclick = () => {
+      if (undoStack.length <= 1) return;
+      const current = undoStack.pop();
+      redoStack.push(current);
+      applyPageSnapshot(undoStack[undoStack.length - 1]);
+    };
+
+    document.getElementById('redo-btn').onclick = () => {
+      if (redoStack.length === 0) return;
+      const next = redoStack.pop();
+      undoStack.push(next);
+      applyPageSnapshot(next);
+    };
+
+    document.getElementById('bold-btn').onclick = () => { document.execCommand('bold'); saveCurrentPage(() => capturePageSnapshot()); };
+    document.getElementById('underline-btn').onclick = () => { document.execCommand('underline'); saveCurrentPage(() => capturePageSnapshot()); };
     document.getElementById('bold-btn').onclick = () => { document.execCommand('bold'); saveCurrentPage(); };
     document.getElementById('underline-btn').onclick = () => { document.execCommand('underline'); saveCurrentPage(); };
 
