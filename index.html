@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#140d08" />
+  <title>My Diary</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Monsieur+La+Doulaise&family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #140d08;
+      background-image: radial-gradient(circle at 50% 20%, #24170e 0%, #0e0805 100%);
+      color: #2B170A;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= PURE-CSS AGED PARCHMENT SURFACE ================= */
+    .parchment-surface {
+      background-color: #dfbe8a;
+      background-image:
+        radial-gradient(ellipse at center, rgba(252, 238, 208, 0.55) 0%, rgba(214, 174, 114, 0.35) 65%, rgba(112, 68, 28, 0.65) 100%),
+        repeating-linear-gradient(0deg, rgba(90, 55, 22, 0.03) 0px, rgba(90, 55, 22, 0.03) 1px, transparent 1px, transparent 28px),
+        linear-gradient(135deg, rgba(130, 82, 36, 0.18) 0%, transparent 40%, rgba(92, 54, 20, 0.22) 100%);
+      box-shadow:
+        inset 0 0 38px rgba(72, 40, 14, 0.55),
+        inset 0 0 8px rgba(43, 23, 10, 0.45),
+        0 14px 40px rgba(0, 0, 0, 0.75);
+      border: 1px solid #7c522b;
+    }
+
+    /* ================= 4-DIGIT PIN LOCK OVERLAY ================= */
+    #pin-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 7, 4, 0.94);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-card {
+      max-width: 340px;
+      width: 100%;
+      padding: 32px 26px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .pin-card h2 {
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 38px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #2B170A;
+      background: transparent;
+    }
+
+    .pin-dot.filled { background: #2B170A; }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 230px;
+      margin: 0 auto;
+    }
+
+    .pin-key {
+      background: rgba(247, 232, 200, 0.75);
+      border: 1px solid #6e4726;
+      color: #2B170A;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pin-key:active { transform: scale(0.95); background: #2B170A; color: #f7eedc; }
+
+    /* ================= HOME GRID VIEW ================= */
+    #home-view {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 18px 80px 18px;
+    }
+
+    .home-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(235, 205, 160, 0.25);
+    }
+
+    .home-title {
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 42px;
+      color: #f2dec0;
+      font-weight: 400;
+    }
+
+    .home-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .parchment-pill {
+      background: #e9d1a6;
+      color: #2B170A;
+      border: 1px solid #6e4726;
+      padding: 7px 15px;
+      border-radius: 20px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .parchment-pill:active { transform: scale(0.97); }
+
+    #tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .note-tile {
+      position: relative;
+      border-radius: 10px;
+      padding: 18px 18px 20px 18px;
+      min-height: 165px;
+      max-height: 230px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .note-tile:hover {
+      transform: translateY(-3px);
+    }
+
+    .tile-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .tile-page-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(43, 23, 10, 0.75);
+    }
+
+    .pin-btn {
+      background: rgba(245, 226, 190, 0.65);
+      border: 1px solid rgba(43, 23, 10, 0.25);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pin-btn.pinned { background: #2B170A; color: #f7eedc; }
+
+    .tile-date {
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 25px;
+      color: #2B170A;
+      border-bottom: 1px solid rgba(43, 23, 10, 0.25);
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-snippet {
+      font-family: 'Tangerine', cursive;
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #2B170A;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(43, 23, 10, 0.8);
+    }
+
+    /* ================= FULL PAGE EDITOR VIEW ================= */
+    #editor-view {
+      display: none;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    #diary-page {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      min-height: 100vh;
+      padding: 42px 42px 130px 42px;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(43, 23, 10, 0.28);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      z-index: 5;
+    }
+
+    #date-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 33px;
+      color: #2B170A;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mood-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      z-index: 5;
+    }
+
+    #mood-select {
+      background: rgba(245, 226, 190, 0.55);
+      border: 1px solid rgba(43, 23, 10, 0.3);
+      color: #2B170A;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      background: rgba(245, 226, 190, 0.75);
+      border: 1px solid rgba(43, 23, 10, 0.3);
+      color: #2B170A;
+      border-radius: 50%;
+      width: 33px;
+      height: 33px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    #journal-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 60vh;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Tangerine', cursive;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.45;
+      letter-spacing: 0.3px;
+      color: #2B170A;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      z-index: 2;
+    }
+
+    #journal-editor:empty::before {
+      content: attr(data-placeholder);
+      color: rgba(43, 23, 10, 0.45);
+      pointer-events: none;
+    }
+
+    /* Floating Fixed Toolbar */
+    .floating-toolbar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 690px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: rgba(243, 224, 188, 0.96);
+      border: 1.5px solid #4a2c16;
+      padding: 7px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.75);
+      z-index: 50;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ink-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #6e4726;
+      cursor: pointer;
+    }
+
+    .ink-dot.active {
+      transform: scale(1.22);
+      outline: 2px solid #2B170A;
+    }
+
+    .fmt-btn {
+      background: rgba(43, 23, 10, 0.14);
+      border: 1px solid rgba(43, 23, 10, 0.35);
+      color: #2B170A;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .fmt-btn:active { background: rgba(43, 23, 10, 0.3); }
+
+    @media (max-width: 600px) {
+      #diary-page { padding: 34px 24px 130px 24px; }
+      #date-input { font-size: 27px; }
+      .home-title { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 4-Digit PIN Lock Screen -->
+  <div id="pin-overlay">
+    <div class="pin-card parchment-surface">
+      <h2>My Diary</h2>
+      <p id="pin-prompt" style="font-weight:700; font-size:15px;">Enter 4-Digit Passcode</p>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-pad" id="pin-pad"></div>
+    </div>
+  </div>
+
+  <!-- 1. HOME TILE GRID -->
+  <section id="home-view">
+    <header class="home-topbar">
+      <h1 class="home-title">My Diary</h1>
+      <div class="home-actions">
+        <button class="icon-btn" id="pin-setup-btn" title="Set or Remove PIN Lock">🔒</button>
+        <button class="parchment-pill" id="create-note-btn">+ New Page</button>
+      </div>
+    </header>
+    <div id="tiles-grid"></div>
+  </section>
+
+  <!-- 2. FULL PAGE VINTAGE EDITOR -->
+  <section id="editor-view">
+    <main id="diary-page" class="parchment-surface">
+      <header class="top-header">
+        <button class="icon-btn" id="back-home-btn" title="All Pages">←</button>
+        <input type="text" id="date-input" placeholder="Write date here..." />
+      </header>
+
+      <div class="mood-bar">
+        <select id="mood-select" title="Stamp Mood or Weather">
+          <option value="">✦ Stamp Mood / Weather...</option>
+          <option value="🌧️ Rainy Evening">🌧️ Rainy Evening</option>
+          <option value="🌙 Midnight Thought">🌙 Midnight Thought</option>
+          <option value="☀️ Clear & Calm">☀️ Clear & Calm</option>
+          <option value="🍂 Nostalgic">🍂 Nostalgic</option>
+          <option value="🔥 Fired Up">🔥 Fired Up</option>
+          <option value="🕯️ Quiet Reflection">🕯️ Quiet Reflection</option>
+        </select>
+      </div>
+
+      <div id="journal-editor" contenteditable="true" data-placeholder="Dip your quill and write your thoughts..."></div>
+
+      <footer class="floating-toolbar">
+        <div class="tool-group">
+          <button class="fmt-btn" id="undo-btn" title="Undo">↶</button>
+          <button class="fmt-btn" id="redo-btn" title="Redo">↷</button>
+          <button class="fmt-btn" id="bold-btn" title="Bold">B</button>
+          <button class="fmt-btn" id="underline-btn" title="Underline"><u>U</u></button>
+          <button class="fmt-btn" id="font-dec-btn" title="Shrink Selected Text">A-</button>
+          <button class="fmt-btn" id="font-inc-btn" title="Enlarge Selected Text">A+</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="ink-dot active" data-color="#2B170A" style="background:#2B170A;" title="Sepia Brown"></button>
+          <button class="ink-dot" data-color="#111111" style="background:#111111;" title="Charcoal Black"></button>
+          <button class="ink-dot" data-color="#122B5C" style="background:#122B5C;" title="Royal Blue"></button>
+          <button class="ink-dot" data-color="#F9F4E8" style="background:#F9F4E8;" title="Chalk White"></button>
+        </div>
+      </footer>
+    </main>
+  </section>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const DB_NAME = 'VintageDiaryDB_v3';
+    const STORE_NAME = 'pages';
+    let db;
+    let currentPageId = null;
+    let activeInkColor = '#2B170A';
+
+    /* ================= 4-DIGIT PIN LOCK ================= */
+    const pinOverlay = document.getElementById('pin-overlay');
+    const pinPrompt = document.getElementById('pin-prompt');
+    const pinDots = document.querySelectorAll('.pin-dot');
+    const pinPad = document.getElementById('pin-pad');
+    let enteredPin = '';
+    let pinMode = 'unlock'; // 'unlock' | 'set'
+
+    function buildPinPad() {
+      const keys = ['1','2','3','4','5','6','7','8','9','Clear','0','⌫'];
+      pinPad.innerHTML = '';
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'pin-key';
+        btn.textContent = k;
+        btn.onclick = () => handlePinKey(k);
+        pinPad.appendChild(btn);
+      });
+    }
+
+    function updatePinDots() {
+      pinDots.forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+    }
+
+    function handlePinKey(k) {
+      if (k === 'Clear') enteredPin = '';
+      else if (k === '⌫') enteredPin = enteredPin.slice(0, -1);
+      else if (enteredPin.length < 4) enteredPin += k;
+      updatePinDots();
+
+      if (enteredPin.length === 4) {
+        const savedPin = localStorage.getItem('my_diary_pin');
+        if (pinMode === 'unlock') {
+          if (enteredPin === savedPin) {
+            pinOverlay.style.display = 'none';
+            enteredPin = '';
+            updatePinDots();
+          } else {
+            pinPrompt.textContent = 'Incorrect Passcode — Try Again';
+            enteredPin = '';
+            setTimeout(updatePinDots, 250);
+          }
+        } else if (pinMode === 'set') {
+          localStorage.setItem('my_diary_pin', enteredPin);
+          pinOverlay.style.display = 'none';
+          enteredPin = '';
+          updatePinDots();
+          alert('4-Digit Passcode Lock Enabled!');
+        }
+      }
+    }
+
+    document.getElementById('pin-setup-btn').onclick = () => {
+      const existing = localStorage.getItem('my_diary_pin');
+      if (existing) {
+        if (confirm('Remove your 4-digit PIN lock?')) {
+          localStorage.removeItem('my_diary_pin');
+          alert('PIN lock removed.');
+        }
+      } else {
+        pinMode = 'set';
+        enteredPin = '';
+        updatePinDots();
+        pinPrompt.textContent = 'Choose a New 4-Digit PIN';
+        pinOverlay.style.display = 'flex';
+      }
+    };
+
+    buildPinPad();
+    if (localStorage.getItem('my_diary_pin')) {
+      pinMode = 'unlock';
+      pinOverlay.style.display = 'flex';
+    }
+
+    /* ================= INDEXEDDB & PAGES ================= */
+    const homeView = document.getElementById('home-view');
+    const editorView = document.getElementById('editor-view');
+    const tilesGrid = document.getElementById('tiles-grid');
+    const dateInput = document.getElementById('date-input');
+    const moodSelect = document.getElementById('mood-select');
+    const journalEditor = document.getElementById('journal-editor');
+
+    function initDB() {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        renderHomeTiles();
+      };
+    }
+
+    function formatToday() {
+      return new Date().toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+
+    function renderHomeTiles() {
+      homeView.style.display = 'block';
+      editorView.style.display = 'none';
+      currentPageId = null;
+
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      tx.objectStore(STORE_NAME).getAll().onsuccess = (e) => {
+        const rawPages = (e.target.result || []).sort((a, b) => a.id - b.id);
+        tilesGrid.innerHTML = '';
+
+        if (rawPages.length === 0) {
+          createNewPage();
+          return;
+        }
+
+        rawPages.forEach((p, idx) => { p._seqNum = idx + 1; });
+        const sortedPages = [
+          ...rawPages.filter(p => p.pinned),
+          ...rawPages.filter(p => !p.pinned)
+        ];
+
+        sortedPages.forEach(page => {
+          const tile = document.createElement('div');
+          tile.className = 'note-tile parchment-surface';
+
+          const tmp = document.createElement('div');
+          tmp.innerHTML = page.htmlContent || '';
+          const plainText = (tmp.textContent || tmp.innerText || '').trim() || 'Empty parchment sheet...';
+
+          tile.innerHTML = `
+            <div>
+              <div class="tile-meta-row">
+                <span class="tile-page-badge">Page ${page._seqNum}</span>
+                <button class="pin-btn ${page.pinned ? 'pinned' : ''}" title="${page.pinned ? 'Unpin' : 'Pin to top'}">📌</button>
+              </div>
+              <div class="tile-date">${page.date || 'Undated'}</div>
+              <div class="tile-snippet">${plainText}</div>
+            </div>
+            <div class="tile-footer">
+              <span>${page.mood || ''}</span>
+            </div>
+          `;
+
+          tile.querySelector('.pin-btn').onclick = (ev) => {
+            ev.stopPropagation();
+            togglePinPage(page.id);
+          };
+
+          tile.onclick = () => openPage(page.id);
+          tilesGrid.appendChild(tile);
+        });
+      };
+    }
+
+    function togglePinPage(id) {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.get(id).onsuccess = (e) => {
+        const page = e.target.result;
+        if (!page) return;
+        page.pinned = !page.pinned;
+        store.put(page).onsuccess = () => renderHomeTiles();
+      };
+    }
+
+    function createNewPage() {
+      const newPage = {
+        id: Date.now(),
+        date: formatToday(),
+        mood: '',
+        htmlContent: '',
+        images: [],
+        stickers: [],
+        audios: [],
+        sketch: '',
+        pinned: false
+      };
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(newPage).onsuccess = () => openPage(newPage.id);
+    }
+
+    function openPage(id) {
+      currentPageId = id;
+      homeView.style.display = 'none';
+      editorView.style.display = 'flex';
+
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      tx.objectStore(STORE_NAME).get(id).onsuccess = (e) => {
+        const page = e.target.result;
+        if (!page) return renderHomeTiles();
+        dateInput.value = page.date || '';
+        moodSelect.value = page.mood || '';
+        journalEditor.innerHTML = page.htmlContent || '';
+      };
+    }
+
+    function saveCurrentPage(callback) {
+      if (!currentPageId) return;
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.get(currentPageId).onsuccess = (e) => {
+        const page = e.target.result;
+        if (!page) return;
+        page.date = dateInput.value;
+        page.mood = moodSelect.value;
+        page.htmlContent = journalEditor.innerHTML;
+        store.put(page).onsuccess = () => { if (callback) callback(); };
+      };
+    }
+
+    document.getElementById('create-note-btn').onclick = createNewPage;
+    document.getElementById('back-home-btn').onclick = () => saveCurrentPage(() => renderHomeTiles());
+    dateInput.addEventListener('input', () => saveCurrentPage());
+    moodSelect.addEventListener('change', () => saveCurrentPage());
+    journalEditor.addEventListener('input', () => saveCurrentPage());
+
+    /* ================= RICH-TEXT FORMATTING ================= */
+    document.querySelectorAll('.ink-dot').forEach(dot => {
+      dot.addEventListener('mousedown', e => e.preventDefault());
+      dot.addEventListener('click', () => {
+        activeInkColor = dot.dataset.color;
+        document.querySelectorAll('.ink-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        journalEditor.focus();
+        document.execCommand('styleWithCSS', false, true);
+        document.execCommand('foreColor', false, activeInkColor);
+        saveCurrentPage();
+      });
+    });
+
+    ['undo-btn', 'redo-btn', 'bold-btn', 'underline-btn', 'font-inc-btn', 'font-dec-btn'].forEach(id => {
+      document.getElementById(id).addEventListener('mousedown', e => e.preventDefault());
+    });
+
+    document.getElementById('undo-btn').onclick = () => { document.execCommand('undo'); saveCurrentPage(); };
+    document.getElementById('redo-btn').onclick = () => { document.execCommand('redo'); saveCurrentPage(); };
+    document.getElementById('bold-btn').onclick = () => { document.execCommand('bold'); saveCurrentPage(); };
+    document.getElementById('underline-btn').onclick = () => { document.execCommand('underline'); saveCurrentPage(); };
+
+    function changeSelectedFontSize(delta) {
+      const sel = window.getSelection();
+      if (!sel.rangeCount || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      if (!journalEditor.contains(range.commonAncestorContainer)) return;
+
+      let parentEl = range.commonAncestorContainer.nodeType === 1
+        ? range.commonAncestorContainer
+        : range.commonAncestorContainer.parentElement;
+      const currentSize = parseInt(window.getComputedStyle(parentEl).fontSize) || 28;
+      const newSize = Math.min(56, Math.max(18, currentSize + delta));
+
+      const span = document.createElement('span');
+      span.style.fontSize = newSize + 'px';
+      span.appendChild(range.extractContents());
+      range.insertNode(span);
+
+      sel.removeAllRanges();
+      const newRange = document.createRange();
+      newRange.selectNodeContents(span);
+      sel.addRange(newRange);
+      saveCurrentPage();
+    }
+
+    document.getElementById('font-inc-btn').onclick = () => changeSelectedFontSize(4);
+    document.getElementById('font-dec-btn').onclick = () => changeSelectedFontSize(-4);
+
+    initDB();
+  </script>
+</body>
+</html>

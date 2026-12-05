@@ -1,0 +1,10 @@
+{
+  "name": "My Diary",
+  "short_name": "My Diary",
+  "description": "Offline antique parchment journal and scrapbook.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#140d08",
+  "theme_color": "#140d08",
+  "orientation": "portrait"
+}
