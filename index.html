@@ -1007,7 +1007,8 @@
           const tmp = document.createElement('div');
           tmp.innerHTML = page.htmlContent || '';
           const plainText = (tmp.textContent || tmp.innerText || '').trim() || 'Empty parchment sheet...';
-          const firstImg = (page.images && page.images.length > 0) ? page.images[0].src : null;
+          const photoItem = (page.images || []).find(item => item.src);
+          const firstImg = photoItem ? photoItem.src : null;
 
           tile.innerHTML = `
             <div>
@@ -1164,8 +1165,10 @@
         card.className = `media-item ${isCutout ? 'cutout-style' : 'polaroid-style'}`;
         card.style.left = (imgObj.x || 45) + 'px';
         card.style.top = (imgObj.y || 140) + 'px';
-        card.style.width = (imgObj.w || (isCutout ? 115 : 175)) + 'px';
+        card.style.width = (imgObj.w || (isCutout ? 105 : 175)) + 'px';
         card.style.transform = `rotate(${imgObj.rot || 0}deg)`;
+
+        const visualMarkup = imgObj.svg ? imgObj.svg : `<img src="${imgObj.src}" />`;
 
         card.innerHTML = `
           ${!isCutout ? '<button class="polaroid-btn btn-write" title="Write on Photo">✎</button>' : ''}
@@ -1173,7 +1176,7 @@
           <button class="polaroid-btn btn-del" title="Remove">×</button>
           <button class="polaroid-btn btn-resize" title="Drag to Resize">↘</button>
           <div class="media-img-wrap">
-            ${imgObj.svg ? imgObj.svg : `<img src="${imgObj.src}" />`}
+            ${visualMarkup}
             ${!isCutout ? `<div class="photo-overlay-text" contenteditable="true">${imgObj.caption || ''}</div>` : ''}
           </div>
         `;
@@ -1216,7 +1219,7 @@
           startY = clientY;
           if (target === resizeBtn) {
             mode = 'resize';
-            origW = parseFloat(card.style.width) || 120;
+            origW = parseFloat(card.style.width) || 110;
           } else if (target === rotateBtn) {
             mode = 'rotate';
             origRot = parseFloat(imgObj.rot) || 0;
@@ -1288,7 +1291,7 @@
       };
     }
 
-function attachMediaToPage(srcOrSvg, type = 'polaroid') {
+    function attachMediaToPage(srcOrSvg, type = 'polaroid') {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.get(currentPageId).onsuccess = (req) => {
@@ -1333,10 +1336,6 @@ function attachMediaToPage(srcOrSvg, type = 'polaroid') {
       };
     });
 
-    function svgToDataUrl(svgString) {
-  const withXmlns = svgString.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(withXmlns);
-}
     function renderStickerGrid(category) {
       stickerGrid.innerHTML = '';
 
@@ -1357,11 +1356,10 @@ function attachMediaToPage(srcOrSvg, type = 'polaroid') {
               const dtx = db.transaction(CUTOUT_STORE, 'readwrite');
               dtx.objectStore(CUTOUT_STORE).delete(c.id).onsuccess = () => renderStickerGrid('cutouts');
             };
-           cell.onclick = () => {
-          attachMediaToPage(item.svg, 'sticker');
-          stickerDrawer.style.display = 'none';
-        };
-        
+            cell.onclick = () => {
+              attachMediaToPage(c.src, 'cutout');
+              stickerDrawer.style.display = 'none';
+            };
             stickerGrid.appendChild(cell);
           });
         };
@@ -1374,7 +1372,7 @@ function attachMediaToPage(srcOrSvg, type = 'polaroid') {
         cell.className = 'sticker-cell';
         cell.innerHTML = `${item.svg}<span class="sticker-label">${item.name}</span>`;
         cell.onclick = () => {
-          attachMediaToPage(svgToDataUrl(item.svg), 'sticker');
+          attachMediaToPage(item.svg, 'sticker');
           stickerDrawer.style.display = 'none';
         };
         stickerGrid.appendChild(cell);
