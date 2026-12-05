@@ -348,7 +348,7 @@
       pointer-events: none;
     }
 
-    /* ================= DRAGGABLE POLAROIDS & CUTOUT STICKERS ================= */
+    /* ================= DRAGGABLE POLAROIDS, CUTOUTS & STICKERS ================= */
     #floating-media-layer {
       position: absolute;
       top: 0;
@@ -381,7 +381,7 @@
     .cutout-style {
       background: transparent;
       padding: 0;
-      filter: drop-shadow(2px 5px 8px rgba(0, 0, 0, 0.52));
+      filter: drop-shadow(2px 4px 7px rgba(0, 0, 0, 0.48));
     }
 
     .media-img-wrap {
@@ -389,8 +389,9 @@
       width: 100%;
     }
 
-    .media-item img {
+    .media-item img, .media-item svg {
       width: 100%;
+      height: auto;
       display: block;
       pointer-events: none;
     }
@@ -435,12 +436,124 @@
       align-items: center;
       justify-content: center;
       z-index: 6;
+      opacity: 0.88;
     }
 
     .btn-del { top: -9px; right: -9px; background: #6b1d14; }
     .btn-write { top: -9px; left: -9px; background: #2B170A; }
     .btn-rotate { top: -11px; left: 50%; transform: translateX(-50%); background: #5a381e; cursor: ew-resize; }
     .btn-resize { bottom: -9px; right: -9px; background: #4a2c16; cursor: nwse-resize; }
+
+    /* ================= 50+ STICKERS & FLOWERS DRAWER ================= */
+    #sticker-drawer {
+      display: none;
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 690px;
+      max-height: 52vh;
+      border-radius: 14px;
+      padding: 12px;
+      z-index: 90;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sticker-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(43, 23, 10, 0.25);
+      padding-bottom: 6px;
+    }
+
+    .sticker-drawer-title {
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 28px;
+      color: #2B170A;
+    }
+
+    .sticker-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .sticker-tab {
+      background: rgba(245, 226, 190, 0.65);
+      border: 1px solid rgba(43, 23, 10, 0.35);
+      color: #2B170A;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 14px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sticker-tab.active {
+      background: #2B170A;
+      color: #f7eedc;
+    }
+
+    #sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+      gap: 8px;
+      overflow-y: auto;
+      padding: 4px;
+      max-height: 32vh;
+    }
+
+    .sticker-cell {
+      position: relative;
+      background: rgba(255, 248, 232, 0.55);
+      border: 1px solid rgba(74, 44, 22, 0.25);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s;
+    }
+
+    .sticker-cell:active { transform: scale(0.92); }
+
+    .sticker-cell svg, .sticker-cell img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    .sticker-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 3px;
+      color: #2B170A;
+      line-height: 1.1;
+    }
+
+    .cutout-del-mini {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #6b1d14;
+      color: #fff;
+      border: none;
+      font-size: 10px;
+      cursor: pointer;
+    }
 
     /* ================= SCISSOR CUTOUT STUDIO MODAL ================= */
     #scissor-modal {
@@ -597,6 +710,23 @@
     </div>
   </div>
 
+  <!-- 50+ Multi-Genre Stickers & Pressed Flowers Drawer -->
+  <div id="sticker-drawer" class="parchment-surface">
+    <div class="sticker-drawer-header">
+      <span class="sticker-drawer-title">Pressed Flowers & Stickers</span>
+      <button class="icon-btn" id="close-stickers-btn" title="Close">✕</button>
+    </div>
+    <div class="sticker-tabs" id="sticker-tabs">
+      <button class="sticker-tab active" data-cat="flowers">🌸 Flowers & Botanicals</button>
+      <button class="sticker-tab" data-cat="seals">🕯️ Wax Seals & Stamps</button>
+      <button class="sticker-tab" data-cat="celestial">🌙 Celestial</button>
+      <button class="sticker-tab" data-cat="travel">⚓ Travel & Nautical</button>
+      <button class="sticker-tab" data-cat="academia">🪶 Dark Academia</button>
+      <button class="sticker-tab" data-cat="cutouts">✂️ My Cutouts</button>
+    </div>
+    <div id="sticker-grid"></div>
+  </div>
+
   <!-- 1. HOME TILE GRID -->
   <section id="home-view">
     <header class="home-topbar">
@@ -631,7 +761,7 @@
 
       <div id="journal-editor" contenteditable="true" data-placeholder="Dip your quill and write your thoughts..."></div>
 
-      <!-- Draggable, Resizable & Rotatable Polaroids + Scissor Cutouts -->
+      <!-- Draggable, Resizable & Rotatable Polaroids, Cutouts & Stickers -->
       <div id="floating-media-layer"></div>
 
       <footer class="floating-toolbar">
@@ -640,6 +770,7 @@
           <input type="file" id="scissor-picker" accept="image/*" hidden />
           <button class="icon-btn" id="add-photo-btn" title="Stick Polaroid Photo">📎</button>
           <button class="icon-btn" id="scissor-tool-btn" title="Scissor Cutout Sticker Maker">✂️</button>
+          <button class="icon-btn" id="open-stickers-btn" title="50+ Stickers & Pressed Flowers">🌸</button>
         </div>
 
         <div class="tool-group">
@@ -673,6 +804,72 @@
     let currentPageId = null;
     let activeInkColor = '#2B170A';
     let activePhotoOverlay = null;
+
+    /* ================= 52 BUILT-IN VINTAGE VECTOR STICKERS & FLOWERS ================= */
+    const STICKER_LIBRARY = {
+      flowers: [
+        { name: 'Pressed Rose', svg: `<svg viewBox="0 0 100 100"><path d="M50 92 C48 70, 52 55, 50 42" stroke="#3b5228" stroke-width="4" fill="none"/><path d="M50 72 C34 65, 28 74, 42 78 Z" fill="#4c6b34"/><path d="M50 62 C66 55, 72 64, 58 68 Z" fill="#4c6b34"/><circle cx="50" cy="32" r="18" fill="#8f2424"/><path d="M38 30 C38 18, 62 18, 62 30 C62 42, 42 42, 42 30 C42 23, 56 23, 56 30" stroke="#f2b8b8" stroke-width="2" fill="none"/></svg>` },
+        { name: 'Lavender', svg: `<svg viewBox="0 0 100 100"><path d="M50 94 L50 18" stroke="#4d6338" stroke-width="3"/><g fill="#6d4c8c"><ellipse cx="44" cy="24" rx="5" ry="3"/><ellipse cx="56" cy="27" rx="5" ry="3"/><ellipse cx="43" cy="34" rx="6" ry="3.5"/><ellipse cx="57" cy="37" rx="6" ry="3.5"/><ellipse cx="43" cy="45" rx="6" ry="3.5"/><ellipse cx="57" cy="48" rx="6" ry="3.5"/><ellipse cx="44" cy="56" rx="5" ry="3"/><ellipse cx="56" cy="59" rx="5" ry="3"/></g></svg>` },
+        { name: 'Fern Leaf', svg: `<svg viewBox="0 0 100 100"><path d="M25 88 Q50 50 78 14" stroke="#355429" stroke-width="3" fill="none"/><g fill="#476e36"><ellipse cx="36" cy="70" rx="10" ry="3" transform="rotate(-35 36 70)"/><ellipse cx="47" cy="75" rx="10" ry="3" transform="rotate(25 47 75)"/><ellipse cx="45" cy="56" rx="11" ry="3" transform="rotate(-35 45 56)"/><ellipse cx="56" cy="61" rx="11" ry="3" transform="rotate(25 56 61)"/><ellipse cx="55" cy="42" rx="10" ry="3" transform="rotate(-35 55 42)"/><ellipse cx="66" cy="47" rx="10" ry="3" transform="rotate(25 66 47)"/><ellipse cx="65" cy="28" rx="8" ry="2.5" transform="rotate(-35 65 28)"/></g></svg>` },
+        { name: 'Autumn Maple', svg: `<svg viewBox="0 0 100 100"><path d="M50 92 L50 70" stroke="#5c2c12" stroke-width="3.5"/><path d="M50 14 L58 34 L80 28 L68 48 L86 58 L62 66 L66 76 L50 70 L34 76 L38 66 L14 58 L32 48 L20 28 L42 34 Z" fill="#b5491b" stroke="#692309" stroke-width="2"/></svg>` },
+        { name: 'Sakura', svg: `<svg viewBox="0 0 100 100"><g fill="#f5c6d0" stroke="#c9798b" stroke-width="1.5"><path d="M50 48 C38 22, 62 22, 50 48 Z"/><path d="M50 48 C76 34, 78 58, 50 48 Z"/><path d="M50 48 C68 74, 48 82, 50 48 Z"/><path d="M50 48 C32 82, 16 66, 50 48 Z"/><path d="M50 48 C22 44, 28 24, 50 48 Z"/></g><circle cx="50" cy="49" r="6" fill="#9e334b"/></svg>` },
+        { name: 'Wild Daisy', svg: `<svg viewBox="0 0 100 100"><g fill="#fcf8ee" stroke="#bfa980" stroke-width="1.2"><ellipse cx="50" cy="24" rx="6" ry="16"/><ellipse cx="50" cy="76" rx="6" ry="16"/><ellipse cx="24" cy="50" rx="16" ry="6"/><ellipse cx="76" cy="50" rx="16" ry="6"/><ellipse cx="32" cy="32" rx="6" ry="15" transform="rotate(-45 32 32)"/><ellipse cx="68" cy="68" rx="6" ry="15" transform="rotate(-45 68 68)"/><ellipse cx="68" cy="32" rx="6" ry="15" transform="rotate(45 68 32)"/><ellipse cx="32" cy="68" rx="6" ry="15" transform="rotate(45 32 68)"/></g><circle cx="50" cy="50" r="11" fill="#d99b26"/></svg>` },
+        { name: 'Sunflower', svg: `<svg viewBox="0 0 100 100"><path d="M50 95 L50 65" stroke="#3e5c26" stroke-width="4"/><g fill="#e3a018" stroke="#9c6306" stroke-width="1"><circle cx="50" cy="22" r="7"/><circle cx="50" cy="68" r="7"/><circle cx="27" cy="45" r="7"/><circle cx="73" cy="45" r="7"/><circle cx="34" cy="29" r="7"/><circle cx="66" cy="61" r="7"/><circle cx="66" cy="29" r="7"/><circle cx="34" cy="61" r="7"/></g><circle cx="50" cy="45" r="15" fill="#3d210d"/></svg>` },
+        { name: 'Eucalyptus', svg: `<svg viewBox="0 0 100 100"><path d="M50 92 Q46 50 52 12" stroke="#4c6b58" stroke-width="2.5" fill="none"/><g fill="#6d947c" stroke="#3f5c4a" stroke-width="1.2"><circle cx="38" cy="74" r="9"/><circle cx="61" cy="66" r="9"/><circle cx="37" cy="52" r="9"/><circle cx="62" cy="43" r="8"/><circle cx="40" cy="30" r="7"/><circle cx="58" cy="22" r="6"/></g></svg>` },
+        { name: '4-Leaf Clover', svg: `<svg viewBox="0 0 100 100"><path d="M50 52 Q52 76 42 92" stroke="#2d5724" stroke-width="3" fill="none"/><g fill="#3d7330" stroke="#23471b" stroke-width="1.5"><path d="M50 48 C36 26, 64 26, 50 48 Z"/><path d="M50 48 C74 34, 74 62, 50 48 Z"/><path d="M50 48 C64 72, 36 72, 50 48 Z"/><path d="M50 48 C26 62, 26 34, 50 48 Z"/></g></svg>` },
+        { name: 'Golden Ginkgo', svg: `<svg viewBox="0 0 100 100"><path d="M50 92 L50 62" stroke="#7a581c" stroke-width="3"/><path d="M50 64 L18 36 Q35 16 50 30 Q65 16 82 36 Z" fill="#d9a528" stroke="#855e0d" stroke-width="1.8"/></svg>` },
+        { name: 'Dried Tulip', svg: `<svg viewBox="0 0 100 100"><path d="M50 92 L50 46" stroke="#4c6332" stroke-width="3.5"/><path d="M50 75 Q30 62 34 48 Q46 60 50 75" fill="#59733b"/><path d="M34 22 L42 32 L50 18 L58 32 L66 22 C68 46, 32 46, 34 22 Z" fill="#c44b2b"/></svg>` },
+        { name: 'Dandelion', svg: `<svg viewBox="0 0 100 100"><path d="M50 94 L50 44" stroke="#4f6635" stroke-width="2.5"/><g stroke="#f7eedc" stroke-width="1.5"><line x1="50" y1="42" x2="50" y2="16"/><line x1="50" y1="42" x2="72" y2="24"/><line x1="50" y1="42" x2="76" y2="46"/><line x1="50" y1="42" x2="68" y2="64"/><line x1="50" y1="42" x2="32" y2="64"/><line x1="50" y1="42" x2="24" y2="46"/><line x1="50" y1="42" x2="28" y2="24"/></g><circle cx="50" cy="42" r="5" fill="#5c4322"/></svg>` }
+      ],
+      seals: [
+        { name: 'Crimson Seal', svg: `<svg viewBox="0 0 100 100"><path d="M50 10 C72 8, 92 26, 90 50 C92 74, 72 92, 50 90 C28 92, 8 74, 10 50 C8 26, 28 8, 50 10 Z" fill="#8c1919"/><circle cx="50" cy="50" r="28" fill="none" stroke="#590c0c" stroke-width="3"/><text x="50" y="57" text-anchor="middle" fill="#d97777" font-family="serif" font-size="26" font-weight="bold">M</text></svg>` },
+        { name: 'Gold Crest', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#b88428" stroke="#78510d" stroke-width="3"/><circle cx="50" cy="50" r="29" fill="none" stroke="#f7df9c" stroke-width="1.5" stroke-dasharray="4 3"/><polygon points="50,26 57,42 74,42 60,52 65,69 50,59 35,69 40,52 26,42 43,42" fill="#f7df9c"/></svg>` },
+        { name: 'Confidential', svg: `<svg viewBox="0 0 140 60"><rect x="6" y="10" width="128" height="40" rx="4" fill="none" stroke="#8f1d14" stroke-width="3.5" transform="rotate(-6 70 30)"/><text x="70" y="36" text-anchor="middle" fill="#8f1d14" font-family="serif" font-size="15" font-weight="bold" letter-spacing="1.5" transform="rotate(-6 70 30)">CONFIDENTIAL</text></svg>` },
+        { name: 'Memory Stamp', svg: `<svg viewBox="0 0 140 60"><rect x="8" y="10" width="124" height="40" rx="18" fill="none" stroke="#1b3461" stroke-width="3"/><text x="70" y="36" text-anchor="middle" fill="#1b3461" font-family="serif" font-size="16" font-weight="bold" letter-spacing="2">★ MEMORY ★</text></svg>` },
+        { name: 'Top Secret', svg: `<svg viewBox="0 0 140 60"><rect x="6" y="10" width="128" height="40" fill="none" stroke="#8f1d14" stroke-width="3" stroke-dasharray="6 2"/><text x="70" y="36" text-anchor="middle" fill="#8f1d14" font-family="monospace" font-size="17" font-weight="bold">TOP SECRET</text></svg>` },
+        { name: 'Airmail Post', svg: `<svg viewBox="0 0 120 70"><circle cx="35" cy="35" r="24" fill="none" stroke="#2B170A" stroke-width="2"/><text x="35" y="39" text-anchor="middle" fill="#2B170A" font-size="10" font-weight="bold">1926</text><path d="M58 24 Q75 18 92 24 T115 24 M58 35 Q75 29 92 35 T115 35 M58 46 Q75 40 92 46 T115 46" stroke="#2B170A" stroke-width="2" fill="none"/></svg>` },
+        { name: 'Draft Stamp', svg: `<svg viewBox="0 0 130 56"><rect x="8" y="8" width="114" height="40" fill="none" stroke="#4a2c16" stroke-width="2.5"/><text x="65" y="34" text-anchor="middle" fill="#4a2c16" font-family="serif" font-size="18" font-weight="bold" letter-spacing="3">DRAFT</text></svg>` },
+        { name: 'Emerald Seal', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#1e5438"/><circle cx="50" cy="50" r="28" fill="none" stroke="#8fd1ae" stroke-width="2"/><path d="M50 30 L56 46 L72 50 L56 54 L50 70 L44 54 L28 50 L44 46 Z" fill="#8fd1ae"/></svg>` },
+        { name: 'Verified', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#1b3461" stroke-width="3"/><circle cx="50" cy="50" r="31" fill="none" stroke="#1b3461" stroke-width="1.2"/><path d="M34 50 L45 62 L68 38" stroke="#1b3461" stroke-width="4.5" fill="none"/></svg>` },
+        { name: 'Royal Crown', svg: `<svg viewBox="0 0 100 100"><path d="M18 72 L14 34 L36 50 L50 26 L64 50 L86 34 L82 72 Z" fill="#b88428" stroke="#593b08" stroke-width="2.5"/><rect x="18" y="72" width="64" height="8" fill="#8c1919"/></svg>` }
+      ],
+      celestial: [
+        { name: 'Crescent Moon', svg: `<svg viewBox="0 0 100 100"><path d="M62 16 A36 36 0 1 0 84 74 A28 28 0 1 1 62 16 Z" fill="#d9a528" stroke="#6e4c09" stroke-width="2"/><polygon points="72,26 75,33 82,33 76,38 78,45 72,40 66,45 68,38 62,33 69,33" fill="#d9a528"/></svg>` },
+        { name: 'Tarot Sun', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#d99b26" stroke="#6e4706" stroke-width="2"/><g stroke="#6e4706" stroke-width="2.5"><line x1="50" y1="10" x2="50" y2="24"/><line x1="50" y1="76" x2="50" y2="90"/><line x1="10" y1="50" x2="24" y2="50"/><line x1="76" y1="50" x2="90" y2="50"/><line x1="22" y1="22" x2="32" y2="32"/><line x1="68" y1="68" x2="78" y2="78"/><line x1="78" y1="22" x2="68" y2="32"/><line x1="32" y1="68" x2="22" y2="78"/></g></svg>` },
+        { name: 'Luna Moth', svg: `<svg viewBox="0 0 100 100"><path d="M50 38 C22 14, 8 36, 26 54 C14 68, 28 84, 46 66 Z" fill="#7aa889" stroke="#2c4a36" stroke-width="2"/><path d="M50 38 C78 14, 92 36, 74 54 C86 68, 72 84, 54 66 Z" fill="#7aa889" stroke="#2c4a36" stroke-width="2"/><ellipse cx="50" cy="52" rx="4" ry="18" fill="#3d2714"/><circle cx="32" cy="38" r="4" fill="#f7eedc"/><circle cx="68" cy="38" r="4" fill="#f7eedc"/></svg>` },
+        { name: 'North Star', svg: `<svg viewBox="0 0 100 100"><polygon points="50,8 58,42 92,50 58,58 50,92 42,58 8,50 42,42" fill="#2B170A"/><polygon points="50,24 54,46 76,50 54,54 50,76 46,54 24,50 46,46" fill="#e6b84c"/></svg>` },
+        { name: 'Crystal', svg: `<svg viewBox="0 0 100 100"><polygon points="50,12 68,32 64,84 36,84 32,32" fill="#7d649e" stroke="#2f2042" stroke-width="2"/><polygon points="24,42 36,34 36,84 20,84" fill="#9c82bf" stroke="#2f2042" stroke-width="2"/><polygon points="76,46 64,38 64,84 80,84" fill="#5e467d" stroke="#2f2042" stroke-width="2"/></svg>` },
+        { name: 'Hourglass', svg: `<svg viewBox="0 0 100 100"><rect x="26" y="14" width="48" height="6" rx="2" fill="#4a2c16"/><rect x="26" y="80" width="48" height="6" rx="2" fill="#4a2c16"/><path d="M32 20 L68 20 L52 50 L68 80 L32 80 L48 50 Z" fill="rgba(255,250,240,0.55)" stroke="#2B170A" stroke-width="2.5"/><polygon points="36,78 64,78 50,60" fill="#c9933b"/></svg>` },
+        { name: 'Mystic Eye', svg: `<svg viewBox="0 0 100 100"><path d="M12 50 Q50 18 88 50 Q50 82 12 50 Z" fill="#f7eedc" stroke="#2B170A" stroke-width="3"/><circle cx="50" cy="50" r="14" fill="#1b3461"/><circle cx="50" cy="50" r="6" fill="#111"/></svg>` },
+        { name: 'Constellation', svg: `<svg viewBox="0 0 100 100"><polyline points="18,68 38,44 62,54 82,24" fill="none" stroke="#2B170A" stroke-width="1.8" stroke-dasharray="3 3"/><circle cx="18" cy="68" r="4.5" fill="#d99b26"/><circle cx="38" cy="44" r="5.5" fill="#d99b26"/><circle cx="62" cy="54" r="4.5" fill="#d99b26"/><circle cx="82" cy="24" r="6" fill="#d99b26"/></svg>` },
+        { name: 'Moon Phases', svg: `<svg viewBox="0 0 140 50"><circle cx="22" cy="25" r="12" fill="#2B170A"/><path d="M56 13 A12 12 0 1 0 56 37 A8 12 0 1 1 56 13 Z" fill="#d99b26"/><circle cx="88" cy="25" r="12" fill="#d99b26"/><path d="M118 13 A12 12 0 1 1 118 37 A8 12 0 1 0 118 13 Z" fill="#d99b26"/></svg>` },
+        { name: 'Star Cluster', svg: `<svg viewBox="0 0 100 100"><polygon points="35,18 39,30 51,30 41,37 45,49 35,42 25,49 29,37 19,30 31,30" fill="#d99b26"/><polygon points="70,48 73,57 82,57 75,62 77,71 70,66 63,71 65,62 58,57 67,57" fill="#2B170A"/><circle cx="32" cy="72" r="4" fill="#8c1919"/></svg>` }
+      ],
+      travel: [
+        { name: 'Ship Anchor', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="22" r="7" fill="none" stroke="#1b3461" stroke-width="4"/><line x1="50" y1="29" x2="50" y2="82" stroke="#1b3461" stroke-width="5"/><line x1="32" y1="40" x2="68" y2="40" stroke="#1b3461" stroke-width="4.5"/><path d="M22 62 C22 86, 78 86, 78 62" fill="none" stroke="#1b3461" stroke-width="5"/></svg>` },
+        { name: 'Brass Compass', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="36" fill="#d9a528" stroke="#5c3d08" stroke-width="3"/><circle cx="50" cy="52" r="28" fill="#f7eedc"/><polygon points="50,28 56,52 50,58 44,52" fill="#8f1d14"/><polygon points="50,76 56,52 50,46 44,52" fill="#1b3461"/></svg>` },
+        { name: 'Skeleton Key', svg: `<svg viewBox="0 0 100 100"><circle cx="30" cy="50" r="14" fill="none" stroke="#6e471b" stroke-width="4.5"/><line x1="44" y1="50" x2="86" y2="50" stroke="#6e471b" stroke-width="4.5"/><path d="M72 50 L72 64 M82 50 L82 66" stroke="#6e471b" stroke-width="4"/></svg>` },
+        { name: 'Train Ticket', svg: `<svg viewBox="0 0 130 64"><rect x="8" y="10" width="114" height="44" rx="4" fill="#e8cfa2" stroke="#4a2c16" stroke-width="2"/><line x1="92" y1="10" x2="92" y2="54" stroke="#4a2c16" stroke-width="1.5" stroke-dasharray="3 3"/><text x="50" y="37" text-anchor="middle" fill="#2B170A" font-family="serif" font-size="13" font-weight="bold">ADMIT ONE</text></svg>` },
+        { name: 'Tall Ship', svg: `<svg viewBox="0 0 100 100"><path d="M18 72 L82 72 L70 86 L30 86 Z" fill="#4a2c16"/><line x1="50" y1="20" x2="50" y2="72" stroke="#2B170A" stroke-width="3"/><polygon points="50,22 76,64 50,64" fill="#f7eedc" stroke="#2B170A" stroke-width="1.5"/><polygon points="46,28 24,64 46,64" fill="#e8d5b0" stroke="#2B170A" stroke-width="1.5"/></svg>` },
+        { name: 'Lighthouse', svg: `<svg viewBox="0 0 100 100"><polygon points="40,86 44,32 56,32 60,86" fill="#f7eedc" stroke="#2B170A" stroke-width="2"/><polygon points="42,58 58,58 59,70 41,70" fill="#8f1d14"/><rect x="43" y="22" width="14" height="10" fill="#e6b84c"/><polygon points="38,22 50,12 62,22" fill="#8f1d14"/></svg>` },
+        { name: 'Postage Stamp', svg: `<svg viewBox="0 0 90 105"><rect x="10" y="10" width="70" height="85" fill="#f7eedc" stroke="#4a2c16" stroke-width="2.5" stroke-dasharray="4 3"/><rect x="18" y="18" width="54" height="69" fill="#b5491b"/><text x="45" y="58" text-anchor="middle" fill="#f7eedc" font-family="serif" font-size="16" font-weight="bold">2¢</text></svg>` },
+        { name: 'Wax Letter', svg: `<svg viewBox="0 0 110 75"><rect x="10" y="12" width="90" height="52" fill="#f2dfc0" stroke="#4a2c16" stroke-width="2"/><polyline points="10,12 55,44 100,12" fill="none" stroke="#4a2c16" stroke-width="2"/><circle cx="55" cy="42" r="9" fill="#8f1d14"/></svg>` },
+        { name: 'Map Pin', svg: `<svg viewBox="0 0 100 100"><path d="M50 14 C32 14, 22 28, 22 42 C22 62, 50 88, 50 88 C50 88, 78 62, 78 42 C78 28, 68 14, 50 14 Z" fill="#8f1d14"/><circle cx="50" cy="40" r="10" fill="#f7eedc"/></svg>` },
+        { name: 'Ship Wheel', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="24" fill="none" stroke="#5c3614" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="#5c3614"/><g stroke="#5c3614" stroke-width="4"><line x1="50" y1="12" x2="50" y2="88"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="23" y1="23" x2="77" y2="77"/><line x1="77" y1="23" x2="23" y2="77"/></g></svg>` }
+      ],
+      academia: [
+        { name: 'Quill Pen', svg: `<svg viewBox="0 0 100 100"><path d="M22 86 Q44 50 82 14 C64 16, 42 32, 34 58 L22 86 Z" fill="#f7eedc" stroke="#2B170A" stroke-width="2"/><line x1="22" y1="86" x2="76" y2="20" stroke="#4a2c16" stroke-width="2.5"/></svg>` },
+        { name: 'Coffee Stain', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="rgba(92,50,18,0.55)" stroke-width="5"/><circle cx="52" cy="49" r="31" fill="none" stroke="rgba(92,50,18,0.28)" stroke-width="2"/></svg>` },
+        { name: 'Pocket Watch', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="32" fill="#d9a528" stroke="#4a2c16" stroke-width="3"/><circle cx="50" cy="54" r="24" fill="#fbf3e4"/><polyline points="50,38 50,54 62,54" fill="none" stroke="#2B170A" stroke-width="2.5"/><rect x="45" y="14" width="10" height="8" fill="#b88428"/></svg>` },
+        { name: 'Old Books', svg: `<svg viewBox="0 0 110 85"><rect x="18" y="54" width="74" height="16" rx="2" fill="#6b1d14" stroke="#2B170A" stroke-width="2"/><rect x="24" y="38" width="64" height="16" rx="2" fill="#1b3461" stroke="#2B170A" stroke-width="2"/><rect x="20" y="22" width="68" height="16" rx="2" fill="#355429" stroke="#2B170A" stroke-width="2"/></svg>` },
+        { name: 'Taper Candle', svg: `<svg viewBox="0 0 100 100"><rect x="42" y="42" width="16" height="44" fill="#f7eedc" stroke="#4a2c16" stroke-width="2"/><path d="M50 16 C58 28, 56 38, 50 38 C44 38, 42 28, 50 16 Z" fill="#e67e22"/><rect x="30" y="86" width="40" height="6" rx="2" fill="#b88428"/></svg>` },
+        { name: 'Masking Tape', svg: `<svg viewBox="0 0 130 45"><polygon points="8,10 122,8 118,36 12,38" fill="rgba(235,214,170,0.78)" stroke="rgba(110,80,40,0.35)" stroke-width="1.5"/></svg>` },
+        { name: 'Spectacles', svg: `<svg viewBox="0 0 130 60"><circle cx="36" cy="34" r="18" fill="rgba(255,255,255,0.25)" stroke="#2B170A" stroke-width="3"/><circle cx="94" cy="34" r="18" fill="rgba(255,255,255,0.25)" stroke="#2B170A" stroke-width="3"/><path d="M54 32 Q65 24 76 32" fill="none" stroke="#2B170A" stroke-width="3"/></svg>` },
+        { name: 'Ink Bottle', svg: `<svg viewBox="0 0 100 100"><polygon points="30,44 70,44 76,84 24,84" fill="#1b3461" stroke="#111" stroke-width="2"/><rect x="38" y="30" width="24" height="14" fill="#4a2c16"/><rect x="36" y="54" width="28" height="18" fill="#f7eedc"/></svg>` },
+        { name: 'Music Note', svg: `<svg viewBox="0 0 100 100"><ellipse cx="34" cy="74" rx="11" ry="8" fill="#2B170A"/><ellipse cx="68" cy="68" rx="11" ry="8" fill="#2B170A"/><polyline points="43,74 43,26 77,20 77,68" fill="none" stroke="#2B170A" stroke-width="4.5"/></svg>` },
+        { name: 'Retro Camera', svg: `<svg viewBox="0 0 110 85"><rect x="14" y="24" width="82" height="50" rx="6" fill="#3b2616" stroke="#111" stroke-width="2"/><rect x="38" y="14" width="34" height="10" fill="#b88428"/><circle cx="55" cy="49" r="16" fill="#222" stroke="#d9a528" stroke-width="3"/></svg>` }
+      ]
+    };
 
     /* ================= 4-DIGIT PIN LOCK ================= */
     const pinOverlay = document.getElementById('pin-overlay');
@@ -748,7 +945,7 @@
       pinOverlay.style.display = 'flex';
     }
 
-    /* ================= INDEXEDDB (UPGRADED TO V2 FOR CUSTOM STICKERS) ================= */
+    /* ================= INDEXEDDB ================= */
     const homeView = document.getElementById('home-view');
     const editorView = document.getElementById('editor-view');
     const tilesGrid = document.getElementById('tiles-grid');
@@ -784,6 +981,7 @@
     function renderHomeTiles() {
       homeView.style.display = 'block';
       editorView.style.display = 'none';
+      stickerDrawer.style.display = 'none';
       currentPageId = null;
 
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -855,7 +1053,6 @@
         mood: '',
         htmlContent: '',
         images: [],
-        stickers: [],
         audios: [],
         sketch: '',
         pinned: false
@@ -962,12 +1159,12 @@
     function renderFloatingMedia(page) {
       floatingMediaLayer.innerHTML = '';
       (page.images || []).forEach((imgObj, idx) => {
-        const isCutout = imgObj.type === 'cutout';
+        const isCutout = imgObj.type === 'cutout' || imgObj.type === 'sticker';
         const card = document.createElement('div');
         card.className = `media-item ${isCutout ? 'cutout-style' : 'polaroid-style'}`;
         card.style.left = (imgObj.x || 45) + 'px';
         card.style.top = (imgObj.y || 140) + 'px';
-        card.style.width = (imgObj.w || (isCutout ? 135 : 175)) + 'px';
+        card.style.width = (imgObj.w || (isCutout ? 115 : 175)) + 'px';
         card.style.transform = `rotate(${imgObj.rot || 0}deg)`;
 
         card.innerHTML = `
@@ -1019,7 +1216,7 @@
           startY = clientY;
           if (target === resizeBtn) {
             mode = 'resize';
-            origW = parseFloat(card.style.width) || 175;
+            origW = parseFloat(card.style.width) || 120;
           } else if (target === rotateBtn) {
             mode = 'rotate';
             origRot = parseFloat(imgObj.rot) || 0;
@@ -1033,15 +1230,15 @@
         const onMove = (clientX, clientY) => {
           if (!mode) return;
           if (mode === 'resize') {
-            const nw = Math.max(65, Math.min(440, origW + (clientX - startX)));
+            const nw = Math.max(45, Math.min(440, origW + (clientX - startX)));
             card.style.width = nw + 'px';
           } else if (mode === 'rotate') {
             const nr = Math.max(-180, Math.min(180, origRot + (clientX - startX) * 0.6));
             imgObj.rot = nr.toFixed(1);
             card.style.transform = `rotate(${imgObj.rot}deg)`;
           } else if (mode === 'drag') {
-            const maxX = Math.max(120, diaryPage.clientWidth - 70);
-            const maxY = Math.max(800, diaryPage.scrollHeight - 80);
+            const maxX = Math.max(120, diaryPage.clientWidth - 60);
+            const maxY = Math.max(800, diaryPage.scrollHeight - 70);
             const nx = Math.max(5, Math.min(maxX, origX + (clientX - startX)));
             const ny = Math.max(55, Math.min(maxY, origY + (clientY - startY)));
             card.style.left = nx + 'px';
@@ -1097,17 +1294,89 @@
       store.get(currentPageId).onsuccess = (req) => {
         const p = req.target.result;
         p.images = p.images || [];
+        const isSmall = type === 'cutout' || type === 'sticker';
         p.images.push({
           type: type,
           src: src,
-          x: 55 + (p.images.length * 16),
-          y: 160 + (p.images.length * 20),
-          w: type === 'cutout' ? 135 : 175,
-          rot: type === 'cutout' ? 0 : -1.5,
+          x: 65 + ((p.images.length * 18) % 140),
+          y: 160 + ((p.images.length * 22) % 220),
+          w: type === 'sticker' ? 95 : (type === 'cutout' ? 130 : 175),
+          rot: isSmall ? 0 : -1.5,
           caption: ''
         });
         store.put(p).onsuccess = () => renderFloatingMedia(p);
       };
+    }
+
+    /* ================= 50+ STICKERS & FLOWERS DRAWER LOGIC ================= */
+    const stickerDrawer = document.getElementById('sticker-drawer');
+    const stickerGrid = document.getElementById('sticker-grid');
+    let activeStickerCat = 'flowers';
+
+    document.getElementById('open-stickers-btn').onclick = () => {
+      const isOpen = stickerDrawer.style.display === 'flex';
+      stickerDrawer.style.display = isOpen ? 'none' : 'flex';
+      if (!isOpen) renderStickerGrid(activeStickerCat);
+    };
+
+    document.getElementById('close-stickers-btn').onclick = () => {
+      stickerDrawer.style.display = 'none';
+    };
+
+    document.querySelectorAll('.sticker-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.sticker-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeStickerCat = tab.dataset.cat;
+        renderStickerGrid(activeStickerCat);
+      };
+    });
+
+    function svgToDataUrl(svgString) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+    }
+
+    function renderStickerGrid(category) {
+      stickerGrid.innerHTML = '';
+
+      if (category === 'cutouts') {
+        const tx = db.transaction(CUTOUT_STORE, 'readonly');
+        tx.objectStore(CUTOUT_STORE).getAll().onsuccess = (e) => {
+          const cutouts = (e.target.result || []).sort((a, b) => b.id - a.id);
+          if (cutouts.length === 0) {
+            stickerGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:700;">No custom cutouts yet! Tap ✂️ in the toolbar to cut a sticker from any photo.</div>';
+            return;
+          }
+          cutouts.forEach(c => {
+            const cell = document.createElement('div');
+            cell.className = 'sticker-cell';
+            cell.innerHTML = `<img src="${c.src}" /><span class="sticker-label">Cutout</span><button class="cutout-del-mini" title="Delete Cutout">×</button>`;
+            cell.querySelector('.cutout-del-mini').onclick = (ev) => {
+              ev.stopPropagation();
+              const dtx = db.transaction(CUTOUT_STORE, 'readwrite');
+              dtx.objectStore(CUTOUT_STORE).delete(c.id).onsuccess = () => renderStickerGrid('cutouts');
+            };
+            cell.onclick = () => {
+              attachMediaToPage(c.src, 'cutout');
+              stickerDrawer.style.display = 'none';
+            };
+            stickerGrid.appendChild(cell);
+          });
+        };
+        return;
+      }
+
+      const list = STICKER_LIBRARY[category] || [];
+      list.forEach(item => {
+        const cell = document.createElement('div');
+        cell.className = 'sticker-cell';
+        cell.innerHTML = `${item.svg}<span class="sticker-label">${item.name}</span>`;
+        cell.onclick = () => {
+          attachMediaToPage(svgToDataUrl(item.svg), 'sticker');
+          stickerDrawer.style.display = 'none';
+        };
+        stickerGrid.appendChild(cell);
+      });
     }
 
     /* ================= STANDARD POLAROID UPLOAD ================= */
@@ -1237,7 +1506,6 @@
         return;
       }
 
-      // Compute tight bounding box of the scissor path
       let minX = scissorCanvas.width, minY = scissorCanvas.height, maxX = 0, maxY = 0;
       lassoPoints.forEach(pt => {
         if (pt.x < minX) minX = pt.x;
@@ -1260,7 +1528,6 @@
       cutCanvas.height = outH;
       const cCtx = cutCanvas.getContext('2d');
 
-      // White paper-cut outline behind clipped image
       cCtx.save();
       cCtx.beginPath();
       cCtx.moveTo(lassoPoints[0].x - minX, lassoPoints[0].y - minY);
@@ -1277,11 +1544,9 @@
 
       const stickerDataUrl = cutCanvas.toDataURL('image/png');
 
-      // Save to reusable custom_stickers store (used in Step 3 Sticker Drawer)
       const tx = db.transaction(CUTOUT_STORE, 'readwrite');
       tx.objectStore(CUTOUT_STORE).put({ id: Date.now(), src: stickerDataUrl });
 
-      // Stick directly onto current page
       attachMediaToPage(stickerDataUrl, 'cutout');
       scissorModal.style.display = 'none';
     };
