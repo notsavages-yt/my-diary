@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.notsavages_yt.twa",
+        "sha256_cert_fingerprints": ["7E:22:3A:60:52:4D:2B:60:DB:97:A9:B0:A3:B6:69:31:AB:B4:1F:42:4C:D1:91:0A:EA:21:52:0D:1C:B4:7F:23"]
+      }
+    }]
