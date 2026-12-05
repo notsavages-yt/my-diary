@@ -1103,7 +1103,7 @@
     </main>
   </section>
 
-  <script>
+ <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -1116,11 +1116,13 @@
     let activeInkColor = '#2B170A';
     let activePhotoOverlay = null;
     let burnConfirmTimer = null;
-let undoStack = [];
+
+    let undoStack = [];
     let redoStack = [];
     let isRestoringHistory = false;
     let typingHistoryTimer = null;
 
+    /* ================= UNIVERSAL UNDO / REDO HISTORY ================= */
     function capturePageSnapshot(callback) {
       if (!currentPageId || isRestoringHistory) return;
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -1165,6 +1167,7 @@ let undoStack = [];
         };
       };
     }
+
     /* ================= 52 BUILT-IN VINTAGE VECTOR STICKERS & FLOWERS ================= */
     const STICKER_LIBRARY = {
       flowers: [
@@ -1449,10 +1452,12 @@ let undoStack = [];
         journalEditor.innerHTML = page.htmlContent || '';
         renderFloatingMedia(page);
         renderAudios(page);
-        requestAnimationFrame(() => loadSketchForPage(page));
-        undoStack = [];
-        redoStack = [];
-        setTimeout(() => capturePageSnapshot(), 150);
+        requestAnimationFrame(() => {
+          loadSketchForPage(page);
+          undoStack = [];
+          redoStack = [];
+          setTimeout(() => capturePageSnapshot(), 150);
+        });
       };
     }
 
@@ -1472,13 +1477,17 @@ let undoStack = [];
 
     document.getElementById('create-note-btn').onclick = createNewPage;
     document.getElementById('back-home-btn').onclick = () => saveCurrentPage(() => renderHomeTiles());
-    dateInput.addEventListener('input', () => saveCurrentPage());
-    moodSelect.addEventListener('change', () => saveCurrentPage());
+    dateInput.addEventListener('input', () => {
+      saveCurrentPage();
+      clearTimeout(typingHistoryTimer);
+      typingHistoryTimer = setTimeout(() => capturePageSnapshot(), 500);
+    });
+    moodSelect.addEventListener('change', () => saveCurrentPage(() => capturePageSnapshot()));
     journalEditor.addEventListener('input', () => {
-    saveCurrentPage();
-    clearTimeout(typingHistoryTimer);
-    typingHistoryTimer = setTimeout(() => capturePageSnapshot(), 500);
-  });
+      saveCurrentPage();
+      clearTimeout(typingHistoryTimer);
+      typingHistoryTimer = setTimeout(() => capturePageSnapshot(), 500);
+    });
     journalEditor.addEventListener('focus', () => { activePhotoOverlay = null; });
 
     /* ================= BURN THIS PAGE RITUAL ================= */
@@ -1497,7 +1506,6 @@ let undoStack = [];
         return;
       }
 
-      // Spawn glowing ash particles & ignite page
       burnOverlay.innerHTML = '';
       for (let i = 0; i < 28; i++) {
         const ember = document.createElement('span');
@@ -1540,7 +1548,7 @@ let undoStack = [];
       newRange.selectNodeContents(textSpan);
       sel.removeAllRanges();
       sel.addRange(newRange);
-      saveCurrentPage();
+      saveCurrentPage(() => capturePageSnapshot());
     };
 
     journalEditor.addEventListener('click', (e) => {
@@ -1551,7 +1559,7 @@ let undoStack = [];
       if (!row) return;
       const isChecked = row.classList.toggle('checked');
       box.textContent = isChecked ? '✓' : '';
-      saveCurrentPage();
+      saveCurrentPage(() => capturePageSnapshot());
     });
 
     /* ================= FREEHAND QUILL SKETCH MODE ================= */
@@ -1600,7 +1608,7 @@ let undoStack = [];
         const p = e.target.result;
         if (!p) return;
         p.sketch = dataUrl;
-        store.put(p);
+        store.put(p).onsuccess = () => capturePageSnapshot();
       };
     }
 
@@ -1675,7 +1683,7 @@ let undoStack = [];
       saveSketchToPage();
     });
 
-    /* ================= RICH-TEXT FORMATTING ================= */
+    /* ================= RICH-TEXT FORMATTING & UNIVERSAL UNDO/REDO ================= */
     document.querySelectorAll('.ink-dot').forEach(dot => {
       dot.addEventListener('mousedown', e => e.preventDefault());
       dot.addEventListener('click', () => {
@@ -1692,7 +1700,7 @@ let undoStack = [];
         if (activePhotoOverlay) {
           activePhotoOverlay.dispatchEvent(new Event('input'));
         } else {
-          saveCurrentPage();
+          saveCurrentPage(() => capturePageSnapshot());
         }
       });
     });
@@ -1701,7 +1709,7 @@ let undoStack = [];
       document.getElementById(id).addEventListener('mousedown', e => e.preventDefault());
     });
 
-   document.getElementById('undo-btn').onclick = () => {
+    document.getElementById('undo-btn').onclick = () => {
       if (undoStack.length <= 1) return;
       const current = undoStack.pop();
       redoStack.push(current);
@@ -1717,8 +1725,6 @@ let undoStack = [];
 
     document.getElementById('bold-btn').onclick = () => { document.execCommand('bold'); saveCurrentPage(() => capturePageSnapshot()); };
     document.getElementById('underline-btn').onclick = () => { document.execCommand('underline'); saveCurrentPage(() => capturePageSnapshot()); };
-    document.getElementById('bold-btn').onclick = () => { document.execCommand('bold'); saveCurrentPage(); };
-    document.getElementById('underline-btn').onclick = () => { document.execCommand('underline'); saveCurrentPage(); };
 
     function changeSelectedFontSize(delta) {
       const sel = window.getSelection();
@@ -1741,7 +1747,7 @@ let undoStack = [];
       const newRange = document.createRange();
       newRange.selectNodeContents(span);
       sel.addRange(newRange);
-      saveCurrentPage();
+      saveCurrentPage(() => capturePageSnapshot());
     }
 
     document.getElementById('font-inc-btn').onclick = () => changeSelectedFontSize(4);
@@ -1761,7 +1767,10 @@ let undoStack = [];
           store.get(currentPageId).onsuccess = (ev) => {
             const p = ev.target.result;
             p.audios.splice(idx, 1);
-            store.put(p).onsuccess = () => renderAudios(p);
+            store.put(p).onsuccess = () => {
+              renderAudios(p);
+              capturePageSnapshot();
+            };
           };
         };
         audioContainer.appendChild(div);
@@ -1796,7 +1805,10 @@ let undoStack = [];
               const p = req.target.result;
               p.audios = p.audios || [];
               p.audios.push(base64Audio);
-              store.put(p).onsuccess = () => renderAudios(p);
+              store.put(p).onsuccess = () => {
+                renderAudios(p);
+                capturePageSnapshot();
+              };
             };
           };
           reader.readAsDataURL(blob);
@@ -1809,6 +1821,23 @@ let undoStack = [];
     };
 
     /* ================= DRAGGABLE, RESIZABLE & ROTATABLE MEDIA ================= */
+    let activeMediaDrag = null;
+
+    window.addEventListener('mousemove', e => {
+      if (activeMediaDrag) activeMediaDrag.onMove(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (activeMediaDrag) activeMediaDrag.onEnd();
+    });
+    window.addEventListener('touchmove', e => {
+      if (!activeMediaDrag) return;
+      const t = e.touches[0];
+      activeMediaDrag.onMove(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      if (activeMediaDrag) activeMediaDrag.onEnd();
+    });
+
     function renderFloatingMedia(page) {
       floatingMediaLayer.innerHTML = '';
       (page.images || []).forEach((imgObj, idx) => {
@@ -1820,7 +1849,9 @@ let undoStack = [];
         card.style.width = (imgObj.w || (isCutout ? 105 : 175)) + 'px';
         card.style.transform = `rotate(${imgObj.rot || 0}deg)`;
 
-        const visualMarkup = imgObj.svg ? imgObj.svg : `<img src="${imgObj.src}" />`;
+        const visualMarkup = imgObj.svg
+          ? imgObj.svg.replace('<svg ', '<svg width="100%" height="100%" ')
+          : `<img src="${imgObj.src}" />`;
 
         card.innerHTML = `
           ${!isCutout ? '<button class="polaroid-btn btn-write" data-html2canvas-ignore="true" title="Write on Photo">✎</button>' : ''}
@@ -1847,7 +1878,9 @@ let undoStack = [];
             activePhotoOverlay = overlay;
             overlay.focus();
           };
-          overlay.addEventListener('input', () => updateMediaData(idx, { caption: overlay.innerHTML }));
+          overlay.addEventListener('input', () => {
+            updateMediaData(idx, { caption: overlay.innerHTML }, true);
+          });
           overlay.addEventListener('blur', () => overlay.classList.remove('editing'));
         }
 
@@ -1858,7 +1891,10 @@ let undoStack = [];
           store.get(currentPageId).onsuccess = (ev) => {
             const p = ev.target.result;
             p.images.splice(idx, 1);
-            store.put(p).onsuccess = () => renderFloatingMedia(p);
+            store.put(p).onsuccess = () => {
+              renderFloatingMedia(p);
+              capturePageSnapshot();
+            };
           };
         };
 
@@ -1880,6 +1916,7 @@ let undoStack = [];
             origX = parseFloat(card.style.left) || 45;
             origY = parseFloat(card.style.top) || 140;
           }
+          activeMediaDrag = { onMove, onEnd };
         };
 
         const onMove = (clientX, clientY) => {
@@ -1905,6 +1942,7 @@ let undoStack = [];
           if (!mode) return;
           const finishedMode = mode;
           mode = null;
+          activeMediaDrag = null;
           if (finishedMode === 'resize') updateMediaData(idx, { w: parseFloat(card.style.width) });
           if (finishedMode === 'rotate') updateMediaData(idx, { rot: parseFloat(imgObj.rot) });
           if (finishedMode === 'drag') {
@@ -1913,32 +1951,30 @@ let undoStack = [];
         };
 
         card.addEventListener('mousedown', e => onStart(e.clientX, e.clientY, e.target));
-        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-        window.addEventListener('mouseup', onEnd);
-
         card.addEventListener('touchstart', e => {
           const t = e.touches[0];
           onStart(t.clientX, t.clientY, e.target);
         }, { passive: true });
-        window.addEventListener('touchmove', e => {
-          if (!mode) return;
-          const t = e.touches[0];
-          onMove(t.clientX, t.clientY);
-        }, { passive: true });
-        window.addEventListener('touchend', onEnd);
 
         floatingMediaLayer.appendChild(card);
       });
     }
 
-    function updateMediaData(idx, updates) {
+    function updateMediaData(idx, updates, debounceSnapshot = false) {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.get(currentPageId).onsuccess = (e) => {
         const p = e.target.result;
         if (p && p.images && p.images[idx]) {
           Object.assign(p.images[idx], updates);
-          store.put(p);
+          store.put(p).onsuccess = () => {
+            if (debounceSnapshot) {
+              clearTimeout(typingHistoryTimer);
+              typingHistoryTimer = setTimeout(() => capturePageSnapshot(), 500);
+            } else {
+              capturePageSnapshot();
+            }
+          };
         }
       };
     }
@@ -1960,7 +1996,10 @@ let undoStack = [];
           rot: isSmall ? 0 : -1.5,
           caption: ''
         });
-        store.put(p).onsuccess = () => renderFloatingMedia(p);
+        store.put(p).onsuccess = () => {
+          renderFloatingMedia(p);
+          capturePageSnapshot();
+        };
       };
     }
 
