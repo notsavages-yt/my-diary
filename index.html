@@ -1333,9 +1333,9 @@
     });
 
     function svgToDataUrl(svgString) {
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-    }
-
+  const withXmlns = svgString.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(withXmlns);
+}
     function renderStickerGrid(category) {
       stickerGrid.innerHTML = '';
 
