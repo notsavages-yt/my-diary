@@ -1173,7 +1173,7 @@
           <button class="polaroid-btn btn-del" title="Remove">×</button>
           <button class="polaroid-btn btn-resize" title="Drag to Resize">↘</button>
           <div class="media-img-wrap">
-            <img src="${imgObj.src}" />
+            ${imgObj.svg ? imgObj.svg : `<img src="${imgObj.src}" />`}
             ${!isCutout ? `<div class="photo-overlay-text" contenteditable="true">${imgObj.caption || ''}</div>` : ''}
           </div>
         `;
@@ -1288,7 +1288,7 @@
       };
     }
 
-    function attachMediaToPage(src, type = 'polaroid') {
+function attachMediaToPage(srcOrSvg, type = 'polaroid') {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       store.get(currentPageId).onsuccess = (req) => {
@@ -1297,7 +1297,8 @@
         const isSmall = type === 'cutout' || type === 'sticker';
         p.images.push({
           type: type,
-          src: src,
+          src: type === 'sticker' ? '' : srcOrSvg,
+          svg: type === 'sticker' ? srcOrSvg : '',
           x: 65 + ((p.images.length * 18) % 140),
           y: 160 + ((p.images.length * 22) % 220),
           w: type === 'sticker' ? 95 : (type === 'cutout' ? 130 : 175),
@@ -1356,10 +1357,11 @@
               const dtx = db.transaction(CUTOUT_STORE, 'readwrite');
               dtx.objectStore(CUTOUT_STORE).delete(c.id).onsuccess = () => renderStickerGrid('cutouts');
             };
-            cell.onclick = () => {
-              attachMediaToPage(c.src, 'cutout');
-              stickerDrawer.style.display = 'none';
-            };
+           cell.onclick = () => {
+          attachMediaToPage(item.svg, 'sticker');
+          stickerDrawer.style.display = 'none';
+        };
+        
             stickerGrid.appendChild(cell);
           });
         };
