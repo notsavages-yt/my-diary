@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Monsieur+La+Doulaise&family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -38,6 +39,55 @@
         inset 0 0 8px rgba(43, 23, 10, 0.45),
         0 14px 40px rgba(0, 0, 0, 0.75);
       border: 1px solid #7c522b;
+    }
+
+    /* ================= BURN THIS PAGE FIRE ANIMATION ================= */
+    #burn-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      overflow: hidden;
+    }
+
+    #diary-page.burning {
+      animation: pageBurnChar 2.3s forwards ease-in;
+    }
+
+    #diary-page.burning #burn-overlay {
+      display: block;
+      background: radial-gradient(circle at 50% 85%, rgba(255, 94, 0, 0.92) 0%, rgba(190, 32, 0, 0.85) 45%, rgba(20, 8, 2, 0.96) 80%);
+      animation: emberSpread 2.3s forwards ease-in;
+    }
+
+    .ash-ember {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff9d2e;
+      box-shadow: 0 0 10px #ff4500, 0 0 18px #ffae00;
+      animation: riseAsh 1.8s ease-out forwards;
+    }
+
+    @keyframes emberSpread {
+      0% { opacity: 0; clip-path: circle(8% at 50% 95%); }
+      35% { opacity: 1; clip-path: circle(55% at 50% 75%); }
+      75% { opacity: 1; clip-path: circle(110% at 50% 45%); }
+      100% { opacity: 1; clip-path: circle(150% at 50% 20%); }
+    }
+
+    @keyframes pageBurnChar {
+      0% { filter: brightness(1) sepia(0); transform: scale(1); opacity: 1; }
+      45% { filter: brightness(0.75) sepia(0.8) contrast(1.4); transform: scale(0.995); opacity: 1; }
+      80% { filter: brightness(0.2) contrast(1.8); transform: scale(0.97) rotate(-0.6deg); opacity: 0.75; }
+      100% { filter: brightness(0); transform: scale(0.92) translateY(18px); opacity: 0; }
+    }
+
+    @keyframes riseAsh {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-280px) translateX(25px) scale(0.2); opacity: 0; }
     }
 
     /* ================= 4-DIGIT PIN LOCK OVERLAY ================= */
@@ -258,7 +308,7 @@
       width: 100%;
       max-width: 720px;
       min-height: 100vh;
-      padding: 42px 42px 140px 42px;
+      padding: 42px 42px 145px 42px;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
@@ -342,6 +392,17 @@
       background: #2B170A;
       color: #f7eedc;
       box-shadow: 0 0 0 2px #d9a528;
+    }
+
+    .burn-confirm {
+      background: #b82909 !important;
+      color: #fff !important;
+      border-radius: 16px !important;
+      width: auto !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(255, 90, 0, 0.8);
     }
 
     /* ================= RICH TEXT & INTERACTIVE CHECKLISTS ================= */
@@ -731,6 +792,100 @@
       cursor: pointer;
     }
 
+    /* ================= SEARCH, BACKUP & RESTORE DRAWER ================= */
+    #search-drawer {
+      position: fixed;
+      top: -100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 720px;
+      background: #efe0c2;
+      border-bottom: 2px solid #4a2c16;
+      padding: 16px 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+      z-index: 160;
+      transition: top 0.3s ease;
+    }
+
+    #search-drawer.open { top: 0; }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    #search-input {
+      flex: 1;
+      min-width: 150px;
+      padding: 8px 12px;
+      border: 1px solid #6e4726;
+      background: #fbf3e4;
+      color: #2B170A;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      border-radius: 5px;
+    }
+
+    .backup-status {
+      font-size: 13px;
+      color: #4a2c16;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    #search-results {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-item {
+      padding: 8px 10px;
+      background: rgba(255, 250, 240, 0.82);
+      border: 1px solid rgba(74, 44, 22, 0.25);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* ================= ABOUT MODAL ================= */
+    #about-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 3, 0.82);
+      z-index: 180;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .about-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 34px 28px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .about-card h2 {
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 38px;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
+    .about-card p {
+      font-size: 16px;
+      line-height: 1.55;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
     /* ================= FLOATING FIXED TOOLBAR ================= */
     .floating-toolbar {
       position: fixed;
@@ -738,7 +893,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 20px);
-      max-width: 700px;
+      max-width: 710px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -786,7 +941,7 @@
     .fmt-btn:active { background: rgba(43, 23, 10, 0.3); }
 
     @media (max-width: 600px) {
-      #diary-page { padding: 34px 24px 145px 24px; }
+      #diary-page { padding: 34px 24px 150px 24px; }
       #date-input { font-size: 27px; }
       .home-title { font-size: 34px; }
     }
@@ -804,6 +959,29 @@
         <span class="pin-dot"></span><span class="pin-dot"></span>
       </div>
       <div class="pin-pad" id="pin-pad"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Search, Full Backup & Restore Drawer -->
+  <div id="search-drawer">
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Search memories, dates, or moods..." />
+      <button class="nav-btn" id="export-json-btn" title="Save Complete Backup File">⬇ Backup</button>
+      <button class="nav-btn" id="import-json-btn" title="Load Backup File">⬆ Restore</button>
+      <input type="file" id="restore-file-input" accept=".json,application/json" hidden />
+      <button class="nav-btn" id="close-search-btn">✕</button>
+    </div>
+    <div class="backup-status" id="backup-status">All entries, photos, cutouts & voice notes are stored offline on your device.</div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- About Us Modal -->
+  <div id="about-modal">
+    <div class="about-card parchment-surface">
+      <h2>My Diary</h2>
+      <p>Built for those who miss the quiet ritual of putting quill to weathered paper, <strong>My Diary</strong> brings the warmth of an antique journal and scrapbook into a private offline space.</p>
+      <p>Every word, pressed flower, custom cutout, sketch, and voice note stays strictly on your device—no clouds, no accounts, no algorithms—just your memories, kept safe in your pocket.</p>
+      <button class="nav-btn" id="close-about-btn">Close</button>
     </div>
   </div>
 
@@ -843,7 +1021,9 @@
     <header class="home-topbar">
       <h1 class="home-title">My Diary</h1>
       <div class="home-actions">
+        <button class="icon-btn" id="open-about-btn" title="About My Diary">ⓘ</button>
         <button class="icon-btn" id="pin-setup-btn" title="Set or Remove PIN Lock">🔒</button>
+        <button class="icon-btn" id="home-search-btn" title="Search, Backup & Restore">🔍</button>
         <button class="parchment-pill" id="create-note-btn">+ New Page</button>
       </div>
     </header>
@@ -853,9 +1033,13 @@
   <!-- 2. FULL PAGE VINTAGE EDITOR -->
   <section id="editor-view">
     <main id="diary-page" class="parchment-surface">
+      <div id="burn-overlay"></div>
+
       <header class="top-header">
         <button class="icon-btn" id="back-home-btn" title="All Pages">←</button>
         <input type="text" id="date-input" placeholder="Write date here..." />
+        <button class="icon-btn" id="burn-page-btn" title="Burn This Page">🔥</button>
+        <button class="icon-btn" id="editor-search-btn" title="Search, Backup & Restore">🔍</button>
       </header>
 
       <div class="mood-bar">
@@ -887,7 +1071,7 @@
       <!-- Base64 Voice Notes -->
       <section id="audio-container"></section>
 
-      <footer class="floating-toolbar">
+      <footer class="floating-toolbar" data-html2canvas-ignore="true">
         <div class="tool-group">
           <input type="file" id="image-picker" accept="image/*" hidden />
           <input type="file" id="scissor-picker" accept="image/*" hidden />
@@ -896,6 +1080,7 @@
           <button class="icon-btn" id="open-stickers-btn" title="50+ Stickers & Pressed Flowers">🌸</button>
           <button class="icon-btn" id="record-audio-btn" title="Record Voice Note">🎙️</button>
           <button class="icon-btn" id="sketch-toggle-btn" title="Freehand Quill Sketch Mode">✒️</button>
+          <button class="icon-btn" id="download-png-btn" title="Export Page as PNG">🪶</button>
         </div>
 
         <div class="tool-group">
@@ -930,6 +1115,7 @@
     let currentPageId = null;
     let activeInkColor = '#2B170A';
     let activePhotoOverlay = null;
+    let burnConfirmTimer = null;
 
     /* ================= 52 BUILT-IN VINTAGE VECTOR STICKERS & FLOWERS ================= */
     const STICKER_LIBRARY = {
@@ -1081,6 +1267,8 @@
     const journalEditor = document.getElementById('journal-editor');
     const floatingMediaLayer = document.getElementById('floating-media-layer');
     const audioContainer = document.getElementById('audio-container');
+    const burnBtn = document.getElementById('burn-page-btn');
+    const burnOverlay = document.getElementById('burn-overlay');
 
     function initDB() {
       const request = indexedDB.open(DB_NAME, 2);
@@ -1109,7 +1297,10 @@
       homeView.style.display = 'block';
       editorView.style.display = 'none';
       stickerDrawer.style.display = 'none';
+      diaryPage.classList.remove('burning');
+      burnOverlay.innerHTML = '';
       setSketchMode(false);
+      resetBurnBtn();
       currentPageId = null;
 
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -1194,7 +1385,10 @@
     function openPage(id) {
       currentPageId = id;
       activePhotoOverlay = null;
+      diaryPage.classList.remove('burning');
+      burnOverlay.innerHTML = '';
       setSketchMode(false);
+      resetBurnBtn();
       homeView.style.display = 'none';
       editorView.style.display = 'flex';
 
@@ -1231,6 +1425,43 @@
     moodSelect.addEventListener('change', () => saveCurrentPage());
     journalEditor.addEventListener('input', () => saveCurrentPage());
     journalEditor.addEventListener('focus', () => { activePhotoOverlay = null; });
+
+    /* ================= BURN THIS PAGE RITUAL ================= */
+    function resetBurnBtn() {
+      burnBtn.classList.remove('burn-confirm');
+      burnBtn.textContent = '🔥';
+      if (burnConfirmTimer) clearTimeout(burnConfirmTimer);
+    }
+
+    burnBtn.onclick = () => {
+      if (!currentPageId) return;
+      if (!burnBtn.classList.contains('burn-confirm')) {
+        burnBtn.classList.add('burn-confirm');
+        burnBtn.textContent = 'Burn?';
+        burnConfirmTimer = setTimeout(resetBurnBtn, 3200);
+        return;
+      }
+
+      // Spawn glowing ash particles & ignite page
+      burnOverlay.innerHTML = '';
+      for (let i = 0; i < 28; i++) {
+        const ember = document.createElement('span');
+        ember.className = 'ash-ember';
+        ember.style.left = (Math.random() * 96) + '%';
+        ember.style.bottom = (Math.random() * 45) + '%';
+        ember.style.animationDelay = (Math.random() * 0.9) + 's';
+        burnOverlay.appendChild(ember);
+      }
+
+      diaryPage.classList.add('burning');
+      const idToBurn = currentPageId;
+      currentPageId = null;
+
+      setTimeout(() => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(idToBurn).onsuccess = () => renderHomeTiles();
+      }, 2150);
+    };
 
     /* ================= INTERACTIVE CHECKLISTS ================= */
     document.getElementById('checklist-btn').addEventListener('mousedown', e => e.preventDefault());
@@ -1523,10 +1754,10 @@
         const visualMarkup = imgObj.svg ? imgObj.svg : `<img src="${imgObj.src}" />`;
 
         card.innerHTML = `
-          ${!isCutout ? '<button class="polaroid-btn btn-write" title="Write on Photo">✎</button>' : ''}
-          <button class="polaroid-btn btn-rotate" title="Drag to Tilt/Rotate">↻</button>
-          <button class="polaroid-btn btn-del" title="Remove">×</button>
-          <button class="polaroid-btn btn-resize" title="Drag to Resize">↘</button>
+          ${!isCutout ? '<button class="polaroid-btn btn-write" data-html2canvas-ignore="true" title="Write on Photo">✎</button>' : ''}
+          <button class="polaroid-btn btn-rotate" data-html2canvas-ignore="true" title="Drag to Tilt/Rotate">↻</button>
+          <button class="polaroid-btn btn-del" data-html2canvas-ignore="true" title="Remove">×</button>
+          <button class="polaroid-btn btn-resize" data-html2canvas-ignore="true" title="Drag to Resize">↘</button>
           <div class="media-img-wrap">
             ${visualMarkup}
             ${!isCutout ? `<div class="photo-overlay-text" contenteditable="true">${imgObj.caption || ''}</div>` : ''}
@@ -1901,6 +2132,142 @@
 
       attachMediaToPage(stickerDataUrl, 'cutout');
       scissorModal.style.display = 'none';
+    };
+
+    /* ================= 2X PNG PAGE EXPORT ================= */
+    document.getElementById('download-png-btn').onclick = async () => {
+      if (typeof html2canvas === 'undefined') {
+        alert('PNG export library is still loading. Try again in a moment.');
+        return;
+      }
+      const canvas = await html2canvas(diaryPage, { useCORS: true, scale: 2 });
+      const link = document.createElement('a');
+      link.download = `MyDiary-${(dateInput.value || 'Page').replace(/[^a-z0-9]/gi, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+
+    /* ================= ABOUT MODAL ================= */
+    const aboutModal = document.getElementById('about-modal');
+    document.getElementById('open-about-btn').onclick = () => { aboutModal.style.display = 'flex'; };
+    document.getElementById('close-about-btn').onclick = () => { aboutModal.style.display = 'none'; };
+
+    /* ================= SEARCH, FULL BACKUP & RESTORE ================= */
+    const searchDrawer = document.getElementById('search-drawer');
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const backupStatus = document.getElementById('backup-status');
+
+    function openSearch() {
+      searchDrawer.classList.add('open');
+      searchInput.focus();
+      runSearch('');
+    }
+
+    document.getElementById('home-search-btn').onclick = openSearch;
+    document.getElementById('editor-search-btn').onclick = openSearch;
+    document.getElementById('close-search-btn').onclick = () => searchDrawer.classList.remove('open');
+
+    searchInput.addEventListener('input', () => runSearch(searchInput.value.trim().toLowerCase()));
+
+    function runSearch(query) {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      tx.objectStore(STORE_NAME).getAll().onsuccess = (e) => {
+        const allPages = (e.target.result || []).sort((a, b) => a.id - b.id);
+        searchResults.innerHTML = '';
+        allPages
+          .filter(p => {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = p.htmlContent || '';
+            const txt = (tmp.textContent || '').toLowerCase();
+            return !query ||
+              txt.includes(query) ||
+              (p.date && p.date.toLowerCase().includes(query)) ||
+              (p.mood && p.mood.toLowerCase().includes(query));
+          })
+          .forEach(p => {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = p.htmlContent || '';
+            const snippet = (tmp.textContent || '(Empty page)').slice(0, 65);
+            const item = document.createElement('div');
+            item.className = 'result-item';
+            item.innerHTML = `<strong>${p.date || 'Undated'}</strong> ${p.mood ? `<small>(${p.mood})</small>` : ''}<br><small>${snippet}</small>`;
+            item.onclick = () => {
+              searchDrawer.classList.remove('open');
+              openPage(p.id);
+            };
+            searchResults.appendChild(item);
+          });
+      };
+    }
+
+    document.getElementById('export-json-btn').onclick = () => {
+      const tx = db.transaction([STORE_NAME, CUTOUT_STORE], 'readonly');
+      let pages = [];
+      let cutouts = [];
+      tx.objectStore(STORE_NAME).getAll().onsuccess = (e) => { pages = e.target.result || []; };
+      tx.objectStore(CUTOUT_STORE).getAll().onsuccess = (e) => { cutouts = e.target.result || []; };
+      tx.oncomplete = () => {
+        const backupPayload = {
+          app: 'MyDiary',
+          version: 4,
+          exportedAt: new Date().toISOString(),
+          pages: pages,
+          customStickers: cutouts
+        };
+        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `my-diary-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        backupStatus.textContent = `✓ Exported ${pages.length} page(s) & ${cutouts.length} custom sticker(s).`;
+      };
+    };
+
+    const restoreInput = document.getElementById('restore-file-input');
+    document.getElementById('import-json-btn').onclick = () => restoreInput.click();
+
+    restoreInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedPages = Array.isArray(parsed) ? parsed : (parsed.pages || []);
+          const importedCutouts = Array.isArray(parsed) ? [] : (parsed.customStickers || []);
+
+          if (!importedPages.length && !importedCutouts.length) {
+            backupStatus.textContent = '⚠ No pages or stickers found inside that backup file.';
+            return;
+          }
+
+          const tx = db.transaction([STORE_NAME, CUTOUT_STORE], 'readwrite');
+          const pStore = tx.objectStore(STORE_NAME);
+          const cStore = tx.objectStore(CUTOUT_STORE);
+
+          importedPages.forEach((item, idx) => {
+            if (!item.id) item.id = Date.now() + idx;
+            pStore.put(item);
+          });
+          importedCutouts.forEach((item, idx) => {
+            if (!item.id) item.id = Date.now() + 1000 + idx;
+            cStore.put(item);
+          });
+
+          tx.oncomplete = () => {
+            backupStatus.textContent = `✓ Restored ${importedPages.length} page(s) & ${importedCutouts.length} sticker(s)!`;
+            setTimeout(() => {
+              searchDrawer.classList.remove('open');
+              renderHomeTiles();
+            }, 650);
+          };
+        } catch (err) {
+          backupStatus.textContent = '⚠ Could not read backup file. Make sure it is a valid .json backup.';
+        }
+      };
+      reader.readAsText(file);
+      restoreInput.value = '';
     };
 
     initDB();
