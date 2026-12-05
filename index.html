@@ -171,9 +171,7 @@
       justify-content: space-between;
     }
 
-    .note-tile:hover {
-      transform: translateY(-3px);
-    }
+    .note-tile:hover { transform: translateY(-3px); }
 
     .tile-meta-row {
       display: flex;
@@ -239,6 +237,15 @@
       color: rgba(43, 23, 10, 0.8);
     }
 
+    .tile-thumb {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border: 2px solid #f7eedc;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+      transform: rotate(-3deg);
+    }
+
     /* ================= FULL PAGE EDITOR VIEW ================= */
     #editor-view {
       display: none;
@@ -251,7 +258,7 @@
       width: 100%;
       max-width: 720px;
       min-height: 100vh;
-      padding: 42px 42px 130px 42px;
+      padding: 42px 42px 135px 42px;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
@@ -341,7 +348,166 @@
       pointer-events: none;
     }
 
-    /* Floating Fixed Toolbar */
+    /* ================= DRAGGABLE POLAROIDS & CUTOUT STICKERS ================= */
+    #floating-media-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .media-item {
+      position: absolute;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .media-item:active {
+      cursor: grabbing;
+      z-index: 25;
+    }
+
+    .polaroid-style {
+      background: #f7eedc;
+      padding: 8px 8px 18px 8px;
+      box-shadow: 3px 7px 16px rgba(0, 0, 0, 0.48);
+    }
+
+    .cutout-style {
+      background: transparent;
+      padding: 0;
+      filter: drop-shadow(2px 5px 8px rgba(0, 0, 0, 0.52));
+    }
+
+    .media-img-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .media-item img {
+      width: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .polaroid-style img {
+      filter: sepia(0.16) contrast(1.04);
+    }
+
+    .photo-overlay-text {
+      position: absolute;
+      inset: 6px;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Tangerine', cursive;
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.2;
+      color: #F9F4E8;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      cursor: text;
+      pointer-events: auto;
+    }
+
+    .photo-overlay-text.editing:empty::before {
+      content: "Write on photo...";
+      opacity: 0.75;
+    }
+
+    .polaroid-btn {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2B170A;
+      color: #f7eedc;
+      border: 1px solid #f7eedc;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+
+    .btn-del { top: -9px; right: -9px; background: #6b1d14; }
+    .btn-write { top: -9px; left: -9px; background: #2B170A; }
+    .btn-rotate { top: -11px; left: 50%; transform: translateX(-50%); background: #5a381e; cursor: ew-resize; }
+    .btn-resize { bottom: -9px; right: -9px; background: #4a2c16; cursor: nwse-resize; }
+
+    /* ================= SCISSOR CUTOUT STUDIO MODAL ================= */
+    #scissor-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 3, 0.88);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .scissor-card {
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .scissor-card h3 {
+      font-family: 'Monsieur La Doulaise', cursive;
+      font-size: 32px;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .scissor-hint {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #4a2c16;
+    }
+
+    #scissor-canvas {
+      max-width: 100%;
+      max-height: 52vh;
+      border: 1.5px dashed #4a2c16;
+      background: rgba(255, 250, 240, 0.4);
+      border-radius: 8px;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+      margin: 0 auto 12px auto;
+    }
+
+    .scissor-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: #2B170A;
+      color: #F4E4C3;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= FLOATING FIXED TOOLBAR ================= */
     .floating-toolbar {
       position: fixed;
       bottom: 10px;
@@ -396,7 +562,7 @@
     .fmt-btn:active { background: rgba(43, 23, 10, 0.3); }
 
     @media (max-width: 600px) {
-      #diary-page { padding: 34px 24px 130px 24px; }
+      #diary-page { padding: 34px 24px 135px 24px; }
       #date-input { font-size: 27px; }
       .home-title { font-size: 34px; }
     }
@@ -414,6 +580,20 @@
         <span class="pin-dot"></span><span class="pin-dot"></span>
       </div>
       <div class="pin-pad" id="pin-pad"></div>
+    </div>
+  </div>
+
+  <!-- Scissor Cutout Studio Modal -->
+  <div id="scissor-modal">
+    <div class="scissor-card parchment-surface">
+      <h3>Scissor Cutout Studio</h3>
+      <p class="scissor-hint">Trace a loop around the part you want to cut out as a sticker:</p>
+      <canvas id="scissor-canvas"></canvas>
+      <div class="scissor-actions">
+        <button class="nav-btn" id="scissor-reset-btn">↺ Reset Loop</button>
+        <button class="nav-btn" id="scissor-cut-btn" style="background:#5a1e14;">✂️ Cut & Stick</button>
+        <button class="nav-btn" id="scissor-cancel-btn">Cancel</button>
+      </div>
     </div>
   </div>
 
@@ -451,7 +631,17 @@
 
       <div id="journal-editor" contenteditable="true" data-placeholder="Dip your quill and write your thoughts..."></div>
 
+      <!-- Draggable, Resizable & Rotatable Polaroids + Scissor Cutouts -->
+      <div id="floating-media-layer"></div>
+
       <footer class="floating-toolbar">
+        <div class="tool-group">
+          <input type="file" id="image-picker" accept="image/*" hidden />
+          <input type="file" id="scissor-picker" accept="image/*" hidden />
+          <button class="icon-btn" id="add-photo-btn" title="Stick Polaroid Photo">📎</button>
+          <button class="icon-btn" id="scissor-tool-btn" title="Scissor Cutout Sticker Maker">✂️</button>
+        </div>
+
         <div class="tool-group">
           <button class="fmt-btn" id="undo-btn" title="Undo">↶</button>
           <button class="fmt-btn" id="redo-btn" title="Redo">↷</button>
@@ -478,9 +668,11 @@
 
     const DB_NAME = 'VintageDiaryDB_v3';
     const STORE_NAME = 'pages';
+    const CUTOUT_STORE = 'custom_stickers';
     let db;
     let currentPageId = null;
     let activeInkColor = '#2B170A';
+    let activePhotoOverlay = null;
 
     /* ================= 4-DIGIT PIN LOCK ================= */
     const pinOverlay = document.getElementById('pin-overlay');
@@ -488,7 +680,7 @@
     const pinDots = document.querySelectorAll('.pin-dot');
     const pinPad = document.getElementById('pin-pad');
     let enteredPin = '';
-    let pinMode = 'unlock'; // 'unlock' | 'set'
+    let pinMode = 'unlock';
 
     function buildPinPad() {
       const keys = ['1','2','3','4','5','6','7','8','9','Clear','0','⌫'];
@@ -556,20 +748,25 @@
       pinOverlay.style.display = 'flex';
     }
 
-    /* ================= INDEXEDDB & PAGES ================= */
+    /* ================= INDEXEDDB (UPGRADED TO V2 FOR CUSTOM STICKERS) ================= */
     const homeView = document.getElementById('home-view');
     const editorView = document.getElementById('editor-view');
     const tilesGrid = document.getElementById('tiles-grid');
+    const diaryPage = document.getElementById('diary-page');
     const dateInput = document.getElementById('date-input');
     const moodSelect = document.getElementById('mood-select');
     const journalEditor = document.getElementById('journal-editor');
+    const floatingMediaLayer = document.getElementById('floating-media-layer');
 
     function initDB() {
-      const request = indexedDB.open(DB_NAME, 1);
+      const request = indexedDB.open(DB_NAME, 2);
       request.onupgradeneeded = (e) => {
         const database = e.target.result;
         if (!database.objectStoreNames.contains(STORE_NAME)) {
           database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains(CUTOUT_STORE)) {
+          database.createObjectStore(CUTOUT_STORE, { keyPath: 'id' });
         }
       };
       request.onsuccess = (e) => {
@@ -612,6 +809,7 @@
           const tmp = document.createElement('div');
           tmp.innerHTML = page.htmlContent || '';
           const plainText = (tmp.textContent || tmp.innerText || '').trim() || 'Empty parchment sheet...';
+          const firstImg = (page.images && page.images.length > 0) ? page.images[0].src : null;
 
           tile.innerHTML = `
             <div>
@@ -624,6 +822,7 @@
             </div>
             <div class="tile-footer">
               <span>${page.mood || ''}</span>
+              ${firstImg ? `<img class="tile-thumb" src="${firstImg}" />` : ''}
             </div>
           `;
 
@@ -667,6 +866,7 @@
 
     function openPage(id) {
       currentPageId = id;
+      activePhotoOverlay = null;
       homeView.style.display = 'none';
       editorView.style.display = 'flex';
 
@@ -677,6 +877,7 @@
         dateInput.value = page.date || '';
         moodSelect.value = page.mood || '';
         journalEditor.innerHTML = page.htmlContent || '';
+        renderFloatingMedia(page);
       };
     }
 
@@ -699,6 +900,7 @@
     dateInput.addEventListener('input', () => saveCurrentPage());
     moodSelect.addEventListener('change', () => saveCurrentPage());
     journalEditor.addEventListener('input', () => saveCurrentPage());
+    journalEditor.addEventListener('focus', () => { activePhotoOverlay = null; });
 
     /* ================= RICH-TEXT FORMATTING ================= */
     document.querySelectorAll('.ink-dot').forEach(dot => {
@@ -707,10 +909,16 @@
         activeInkColor = dot.dataset.color;
         document.querySelectorAll('.ink-dot').forEach(d => d.classList.remove('active'));
         dot.classList.add('active');
-        journalEditor.focus();
+
+        const targetEl = activePhotoOverlay || journalEditor;
+        targetEl.focus();
         document.execCommand('styleWithCSS', false, true);
         document.execCommand('foreColor', false, activeInkColor);
-        saveCurrentPage();
+        if (activePhotoOverlay) {
+          activePhotoOverlay.dispatchEvent(new Event('input'));
+        } else {
+          saveCurrentPage();
+        }
       });
     });
 
@@ -749,6 +957,334 @@
 
     document.getElementById('font-inc-btn').onclick = () => changeSelectedFontSize(4);
     document.getElementById('font-dec-btn').onclick = () => changeSelectedFontSize(-4);
+
+    /* ================= DRAGGABLE, RESIZABLE & ROTATABLE MEDIA ================= */
+    function renderFloatingMedia(page) {
+      floatingMediaLayer.innerHTML = '';
+      (page.images || []).forEach((imgObj, idx) => {
+        const isCutout = imgObj.type === 'cutout';
+        const card = document.createElement('div');
+        card.className = `media-item ${isCutout ? 'cutout-style' : 'polaroid-style'}`;
+        card.style.left = (imgObj.x || 45) + 'px';
+        card.style.top = (imgObj.y || 140) + 'px';
+        card.style.width = (imgObj.w || (isCutout ? 135 : 175)) + 'px';
+        card.style.transform = `rotate(${imgObj.rot || 0}deg)`;
+
+        card.innerHTML = `
+          ${!isCutout ? '<button class="polaroid-btn btn-write" title="Write on Photo">✎</button>' : ''}
+          <button class="polaroid-btn btn-rotate" title="Drag to Tilt/Rotate">↻</button>
+          <button class="polaroid-btn btn-del" title="Remove">×</button>
+          <button class="polaroid-btn btn-resize" title="Drag to Resize">↘</button>
+          <div class="media-img-wrap">
+            <img src="${imgObj.src}" />
+            ${!isCutout ? `<div class="photo-overlay-text" contenteditable="true">${imgObj.caption || ''}</div>` : ''}
+          </div>
+        `;
+
+        const overlay = card.querySelector('.photo-overlay-text');
+        const writeBtn = card.querySelector('.btn-write');
+        const rotateBtn = card.querySelector('.btn-rotate');
+        const delBtn = card.querySelector('.btn-del');
+        const resizeBtn = card.querySelector('.btn-resize');
+
+        if (overlay && writeBtn) {
+          overlay.addEventListener('focus', () => { activePhotoOverlay = overlay; });
+          writeBtn.onclick = (e) => {
+            e.stopPropagation();
+            overlay.classList.add('editing');
+            activePhotoOverlay = overlay;
+            overlay.focus();
+          };
+          overlay.addEventListener('input', () => updateMediaData(idx, { caption: overlay.innerHTML }));
+          overlay.addEventListener('blur', () => overlay.classList.remove('editing'));
+        }
+
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          store.get(currentPageId).onsuccess = (ev) => {
+            const p = ev.target.result;
+            p.images.splice(idx, 1);
+            store.put(p).onsuccess = () => renderFloatingMedia(p);
+          };
+        };
+
+        let mode = null;
+        let startX, startY, origX, origY, origW, origRot;
+
+        const onStart = (clientX, clientY, target) => {
+          if (target === overlay || target === writeBtn || target === delBtn) return;
+          startX = clientX;
+          startY = clientY;
+          if (target === resizeBtn) {
+            mode = 'resize';
+            origW = parseFloat(card.style.width) || 175;
+          } else if (target === rotateBtn) {
+            mode = 'rotate';
+            origRot = parseFloat(imgObj.rot) || 0;
+          } else {
+            mode = 'drag';
+            origX = parseFloat(card.style.left) || 45;
+            origY = parseFloat(card.style.top) || 140;
+          }
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!mode) return;
+          if (mode === 'resize') {
+            const nw = Math.max(65, Math.min(440, origW + (clientX - startX)));
+            card.style.width = nw + 'px';
+          } else if (mode === 'rotate') {
+            const nr = Math.max(-180, Math.min(180, origRot + (clientX - startX) * 0.6));
+            imgObj.rot = nr.toFixed(1);
+            card.style.transform = `rotate(${imgObj.rot}deg)`;
+          } else if (mode === 'drag') {
+            const maxX = Math.max(120, diaryPage.clientWidth - 70);
+            const maxY = Math.max(800, diaryPage.scrollHeight - 80);
+            const nx = Math.max(5, Math.min(maxX, origX + (clientX - startX)));
+            const ny = Math.max(55, Math.min(maxY, origY + (clientY - startY)));
+            card.style.left = nx + 'px';
+            card.style.top = ny + 'px';
+          }
+        };
+
+        const onEnd = () => {
+          if (!mode) return;
+          const finishedMode = mode;
+          mode = null;
+          if (finishedMode === 'resize') updateMediaData(idx, { w: parseFloat(card.style.width) });
+          if (finishedMode === 'rotate') updateMediaData(idx, { rot: parseFloat(imgObj.rot) });
+          if (finishedMode === 'drag') {
+            updateMediaData(idx, { x: parseFloat(card.style.left), y: parseFloat(card.style.top) });
+          }
+        };
+
+        card.addEventListener('mousedown', e => onStart(e.clientX, e.clientY, e.target));
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onEnd);
+
+        card.addEventListener('touchstart', e => {
+          const t = e.touches[0];
+          onStart(t.clientX, t.clientY, e.target);
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+          if (!mode) return;
+          const t = e.touches[0];
+          onMove(t.clientX, t.clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', onEnd);
+
+        floatingMediaLayer.appendChild(card);
+      });
+    }
+
+    function updateMediaData(idx, updates) {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.get(currentPageId).onsuccess = (e) => {
+        const p = e.target.result;
+        if (p && p.images && p.images[idx]) {
+          Object.assign(p.images[idx], updates);
+          store.put(p);
+        }
+      };
+    }
+
+    function attachMediaToPage(src, type = 'polaroid') {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.get(currentPageId).onsuccess = (req) => {
+        const p = req.target.result;
+        p.images = p.images || [];
+        p.images.push({
+          type: type,
+          src: src,
+          x: 55 + (p.images.length * 16),
+          y: 160 + (p.images.length * 20),
+          w: type === 'cutout' ? 135 : 175,
+          rot: type === 'cutout' ? 0 : -1.5,
+          caption: ''
+        });
+        store.put(p).onsuccess = () => renderFloatingMedia(p);
+      };
+    }
+
+    /* ================= STANDARD POLAROID UPLOAD ================= */
+    const imagePicker = document.getElementById('image-picker');
+    document.getElementById('add-photo-btn').onclick = () => imagePicker.click();
+
+    imagePicker.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 700;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          attachMediaToPage(canvas.toDataURL('image/jpeg', 0.82), 'polaroid');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      imagePicker.value = '';
+    };
+
+    /* ================= SCISSOR CUTOUT STUDIO ================= */
+    const scissorModal = document.getElementById('scissor-modal');
+    const scissorPicker = document.getElementById('scissor-picker');
+    const scissorCanvas = document.getElementById('scissor-canvas');
+    const sCtx = scissorCanvas.getContext('2d');
+    let scissorImg = null;
+    let lassoPoints = [];
+    let isTracing = false;
+
+    document.getElementById('scissor-tool-btn').onclick = () => scissorPicker.click();
+
+    scissorPicker.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        scissorImg = new Image();
+        scissorImg.onload = () => {
+          const maxDim = 360;
+          const scale = Math.min(1, maxDim / Math.max(scissorImg.width, scissorImg.height));
+          scissorCanvas.width = Math.round(scissorImg.width * scale);
+          scissorCanvas.height = Math.round(scissorImg.height * scale);
+          lassoPoints = [];
+          drawScissorPreview();
+          scissorModal.style.display = 'flex';
+        };
+        scissorImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      scissorPicker.value = '';
+    };
+
+    function drawScissorPreview() {
+      if (!scissorImg) return;
+      sCtx.clearRect(0, 0, scissorCanvas.width, scissorCanvas.height);
+      sCtx.drawImage(scissorImg, 0, 0, scissorCanvas.width, scissorCanvas.height);
+
+      if (lassoPoints.length > 1) {
+        sCtx.save();
+        sCtx.beginPath();
+        sCtx.moveTo(lassoPoints[0].x, lassoPoints[0].y);
+        for (let i = 1; i < lassoPoints.length; i++) {
+          sCtx.lineTo(lassoPoints[i].x, lassoPoints[i].y);
+        }
+        sCtx.closePath();
+        sCtx.fillStyle = 'rgba(249, 244, 232, 0.22)';
+        sCtx.fill();
+        sCtx.lineWidth = 2.5;
+        sCtx.setLineDash([6, 4]);
+        sCtx.strokeStyle = '#9e1b1b';
+        sCtx.stroke();
+        sCtx.restore();
+      }
+    }
+
+    function getCanvasCoords(clientX, clientY) {
+      const rect = scissorCanvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (scissorCanvas.width / rect.width),
+        y: (clientY - rect.top) * (scissorCanvas.height / rect.height)
+      };
+    }
+
+    scissorCanvas.addEventListener('mousedown', e => {
+      isTracing = true;
+      lassoPoints = [getCanvasCoords(e.clientX, e.clientY)];
+    });
+    scissorCanvas.addEventListener('mousemove', e => {
+      if (!isTracing) return;
+      lassoPoints.push(getCanvasCoords(e.clientX, e.clientY));
+      drawScissorPreview();
+    });
+    window.addEventListener('mouseup', () => { isTracing = false; });
+
+    scissorCanvas.addEventListener('touchstart', e => {
+      isTracing = true;
+      const t = e.touches[0];
+      lassoPoints = [getCanvasCoords(t.clientX, t.clientY)];
+    }, { passive: true });
+    scissorCanvas.addEventListener('touchmove', e => {
+      if (!isTracing) return;
+      const t = e.touches[0];
+      lassoPoints.push(getCanvasCoords(t.clientX, t.clientY));
+      drawScissorPreview();
+    }, { passive: true });
+    window.addEventListener('touchend', () => { isTracing = false; });
+
+    document.getElementById('scissor-reset-btn').onclick = () => {
+      lassoPoints = [];
+      drawScissorPreview();
+    };
+
+    document.getElementById('scissor-cancel-btn').onclick = () => {
+      scissorModal.style.display = 'none';
+    };
+
+    document.getElementById('scissor-cut-btn').onclick = () => {
+      if (lassoPoints.length < 5) {
+        alert('Trace a closed shape around your sticker first!');
+        return;
+      }
+
+      // Compute tight bounding box of the scissor path
+      let minX = scissorCanvas.width, minY = scissorCanvas.height, maxX = 0, maxY = 0;
+      lassoPoints.forEach(pt => {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y > maxY) maxY = pt.y;
+      });
+
+      const pad = 8;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(scissorCanvas.width, maxX + pad);
+      maxY = Math.min(scissorCanvas.height, maxY + pad);
+
+      const outW = Math.max(20, maxX - minX);
+      const outH = Math.max(20, maxY - minY);
+
+      const cutCanvas = document.createElement('canvas');
+      cutCanvas.width = outW;
+      cutCanvas.height = outH;
+      const cCtx = cutCanvas.getContext('2d');
+
+      // White paper-cut outline behind clipped image
+      cCtx.save();
+      cCtx.beginPath();
+      cCtx.moveTo(lassoPoints[0].x - minX, lassoPoints[0].y - minY);
+      for (let i = 1; i < lassoPoints.length; i++) {
+        cCtx.lineTo(lassoPoints[i].x - minX, lassoPoints[i].y - minY);
+      }
+      cCtx.closePath();
+      cCtx.lineWidth = 6;
+      cCtx.strokeStyle = '#f7eedc';
+      cCtx.stroke();
+      cCtx.clip();
+      cCtx.drawImage(scissorImg, -minX, -minY, scissorCanvas.width, scissorCanvas.height);
+      cCtx.restore();
+
+      const stickerDataUrl = cutCanvas.toDataURL('image/png');
+
+      // Save to reusable custom_stickers store (used in Step 3 Sticker Drawer)
+      const tx = db.transaction(CUTOUT_STORE, 'readwrite');
+      tx.objectStore(CUTOUT_STORE).put({ id: Date.now(), src: stickerDataUrl });
+
+      // Stick directly onto current page
+      attachMediaToPage(stickerDataUrl, 'cutout');
+      scissorModal.style.display = 'none';
+    };
 
     initDB();
   </script>
